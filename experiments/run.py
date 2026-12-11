@@ -1,0 +1,23 @@
+"""Run an experiment using the selected scenario directory."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from runtime.launch import main
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("configuration", type=Path, help="experiment directory containing config.json")
+    parser.add_argument("component", choices=("proposed", "baseline", "ablation"))
+    parser.add_argument("options", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    try:
+        configuration = json.loads((args.configuration / "config.json").read_text())
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    if not isinstance(configuration, dict):
+        parser.error("config.json must contain a JSON object")
+    main(args.component, configuration=configuration, argv=args.options)

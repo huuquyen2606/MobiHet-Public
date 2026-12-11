@@ -14,10 +14,17 @@ SCENARIOS = ("dagsnet", "bert", "mlp", "sae", "tabm", "cnn-bigru",
              "mixed-case1", "mixed-case2", "mixed-case3")
 
 
-def main(component):
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--scale", choices=("5k", "10k"), required=True)
-    parser.add_argument("--scenario", choices=SCENARIOS, required=True)
+def main(component, *, configuration=None, argv=None):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    if configuration is None:
+        parser.add_argument("--scale", choices=("5k", "10k"), required=True)
+        parser.add_argument("--scenario", choices=SCENARIOS, required=True)
+    else:
+        scale, scenario = configuration.get("scale"), configuration.get("scenario")
+        if scale not in ("5k", "10k") or scenario not in SCENARIOS:
+            parser.error("Configuration must identify a supported scale and scenario")
+        parser.set_defaults(scale=scale, scenario=scenario)
+        parser.description = f"{component} experiment for {scale}/{scenario}"
     parser.add_argument("--seed", type=int, choices=(41, 42, 43), required=True)
     parser.add_argument("--out", type=Path, required=True)
     if component == "baseline":
@@ -25,7 +32,11 @@ def main(component):
         parser.add_argument("--fedavg-state", type=Path)
     if component == "ablation":
         parser.add_argument("--arm", choices=("g0", "nb", "nc"), required=True)
-    args, options = parser.parse_known_args()
+    args, options = parser.parse_known_args(argv)
+    if configuration is not None and any(
+        value.split("=", 1)[0] in ("--scale", "--scenario") for value in options
+    ):
+        parser.error("Scale and scenario are fixed by the selected configuration")
     if "--set" in options:
         parser.error("Use the named experiment options to preserve the reported hyperparameters")
     if "--cache" in options:

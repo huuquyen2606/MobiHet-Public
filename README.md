@@ -16,6 +16,7 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 | `proposed/` | MobiHet experiment entry point |
 | `baseline/` | Federated and centralized baseline entry point |
 | `ablation/` | G0 removes generated data, NB removes row budgeting, and NC removes compression |
+| `experiments/` | 18 run configurations, one per scale and scenario |
 | `runtime/` | Training code, model implementations, and fixed backbone assignments |
 
 ## Experimental protocol
@@ -44,12 +45,12 @@ python -m src.v2.subclients --data data/v4-scaled --out data/v4-scaled-10k
 cd ..
 ```
 
-Set `V4_ROOT` to the absolute path of the processed data for the selected scale. For example, run the following commands from the repository root.
+Select one directory under `experiments/5k/` or `experiments/10k/` and set `V4_ROOT` to the absolute path of the corresponding processed dataset. Each directory fixes the scale and scenario, including FeatureBERT. Select the experiment component on the command line. Run the following examples from the repository root.
 
 ```bash
-torchrun --standalone --nproc-per-node=2 proposed/run.py --scale 5k --scenario mlp --seed 42 --out outputs/mobihet --compile
-torchrun --standalone --nproc-per-node=2 baseline/run.py --scale 5k --scenario mlp --method fedavg --seed 42 --out outputs/fedavg --compile
-torchrun --standalone --nproc-per-node=2 ablation/run.py --scale 5k --scenario mlp --arm g0 --seed 42 --out outputs/g0 --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp proposed --seed 42 --out outputs/mobihet --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp baseline --method fedavg --seed 42 --out outputs/fedavg --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp ablation --arm g0 --seed 42 --out outputs/g0 --compile
 ```
 
-Use `--help` on an entry point to list the supported scenarios and options. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
+Run `python experiments/run.py experiments/5k/bert proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
