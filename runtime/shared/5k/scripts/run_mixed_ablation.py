@@ -12,7 +12,7 @@ from scripts import run_mixed_mobihet as R
 
 def main():
     argv = sys.argv[1:]
-    assert argv.count("--dtabl") == 1, "--dtabl <none|g0|nb|nc> is required"
+    assert argv.count("--dtabl") == 1, "--dtabl <none|nb|nc> is required"
     i = argv.index("--dtabl")
     arm = argv[i + 1]
     assert arm in DTABL_HP, arm

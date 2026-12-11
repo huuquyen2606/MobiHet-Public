@@ -234,13 +234,13 @@ class Method:
         self._check_shared()
 
     def _check_shared(self):
-        g0 = self.groups[0]
+        reference_group = self.groups[0]
         for g in self.groups[1:]:
             for key in SHARED:
-                if hasattr(g0, key):
-                    assert torch.equal(getattr(g0, key), getattr(g, key)), f"bootstrap {key} differs across groups"
-            assert g.bootstrap_bytes == g0.bootstrap_bytes
-            assert (g.Q is None) == (g0.Q is None) and (g.Q is None or torch.equal(g.Q, g0.Q)), "class Q differs across groups"
+                if hasattr(reference_group, key):
+                    assert torch.equal(getattr(reference_group, key), getattr(g, key)), f"bootstrap {key} differs across groups"
+            assert g.bootstrap_bytes == reference_group.bootstrap_bytes
+            assert (g.Q is None) == (reference_group.Q is None) and (g.Q is None or torch.equal(g.Q, reference_group.Q)), "class Q differs across groups"
 
     def round(self, r, lr):
         outs = self.step.run([lambda g=g: g.round(r, lr) for g in self.groups], self.env.dev)

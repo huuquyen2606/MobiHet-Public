@@ -31,7 +31,7 @@ def main(component, *, configuration=None, argv=None):
         parser.add_argument("--method", choices=(*BASELINES, "centralized"), required=True)
         parser.add_argument("--fedavg-state", type=Path)
     if component == "ablation":
-        parser.add_argument("--arm", choices=("g0", "nb", "nc"), required=True)
+        parser.add_argument("--arm", choices=("nb", "nc"), required=True)
     args, options = parser.parse_known_args(argv)
     if configuration is not None and any(
         value.split("=", 1)[0] in ("--scale", "--scenario") for value in options

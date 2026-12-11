@@ -15,7 +15,7 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 | `preprocessing/` | Raw-log conversion, chronological splitting, feature extraction, scaling, and subclient partitioning |
 | `proposed/` | MobiHet experiment entry point |
 | `baseline/` | Federated and centralized baseline entry point |
-| `ablation/` | G0 removes generated data, NB removes row budgeting, and NC removes compression |
+| `ablation/` | NB removes row budgeting and NC removes compression |
 | `runtime/engines/` | 18 scenario directories with launchers, configurations, and scenario-specific files |
 | `runtime/shared/` | Training and model code shared across scenarios |
 
@@ -50,7 +50,7 @@ Select one directory under `runtime/engines/5k/` or `runtime/engines/10k/` and s
 ```bash
 torchrun --standalone --nproc-per-node=2 runtime/engines/5k/mlp/run.py proposed --seed 42 --out outputs/mobihet --compile
 torchrun --standalone --nproc-per-node=2 runtime/engines/5k/mlp/run.py baseline --method fedavg --seed 42 --out outputs/fedavg --compile
-torchrun --standalone --nproc-per-node=2 runtime/engines/5k/mlp/run.py ablation --arm g0 --seed 42 --out outputs/g0 --compile
+torchrun --standalone --nproc-per-node=2 runtime/engines/5k/mlp/run.py ablation --arm nb --seed 42 --out outputs/nb --compile
 ```
 
 Run `python runtime/engines/5k/mlp/run.py proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.

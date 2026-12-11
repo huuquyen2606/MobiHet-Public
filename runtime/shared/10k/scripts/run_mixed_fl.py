@@ -68,7 +68,7 @@ def main():
     ap.add_argument("--require-resume", action="store_true")
     ap.add_argument("--compile", action="store_true")
     ap.add_argument("--cnn-loss-scale", type=float, choices=(512, 1024))
-    ap.add_argument("--mobihet-arm", choices=("dt", "g0", "nb", "nc"), default="dt")
+    ap.add_argument("--mobihet-arm", choices=("dt", "nb", "nc"), default="dt")
     args = ap.parse_args()
     started = time.monotonic()
     mapping = load_assignment(args.assignment_dir, args.case)

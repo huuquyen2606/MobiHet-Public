@@ -2,12 +2,6 @@
 (methods/mobihet_gen.py: demand rows, triangular L eps). Each arm removes one group of components from MobiHet DT; hp `dtabl`:
 
   none  MobiHet DT unchanged (control: methods.mobihet_gen with HP["DT"], bit-exact).
-  g0    w/o generated data (K1-K4: copula, KM mixture, bootstrap codec, synthetic rows). No bootstrap generator and no synthetic
-        row; every vehicle trains every real row each round (real_tier_rows 64, no synthetic step floor) on
-        CE(z, y) + KL(Q[y] || p(x)) over its real rows from round 2 (round 1: CE only, no Q yet), and sends its class-Q packet as
-        MobiHet does (same 8-bit codec, count-weighted pooling). Still federated: Q is the only exchange. Bootstrap: the class
-        counts n_kc up (4 C bytes) for the count weights, nothing down. Same class as the other arms (the FLOP harness wraps
-        Method itself): no generator is built and no row is drawn; km = 1 only satisfies mobihet_gen's guard.
   nb    w/o row budget (K5 + K6): every vehicle 64 real + 64 synthetic rows per step in every tier and phase (hp only:
         real_tier_rows [64, 64, 64], synth_tier_rows [[64, 64]] * 3); the synthetic step floor 16 is kept (owner 02/12).
         With 64 real rows per step every real row trains each round, so the CE-ranked selection has nothing to drop.
@@ -25,91 +19,32 @@ import zlib
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 
-from core import grouped, local
-try:
-    from core import cost_scope
-except ImportError:                                                      # FeatureBERT harness: no FLOP scopes
-    import contextlib
-    from types import SimpleNamespace
-    cost_scope = SimpleNamespace(scope=lambda name: contextlib.nullcontext())
-try:
-    from methods.mobihet_backbone import Method as BackboneMethod
-except ModuleNotFoundError:                                              # FeatureBERT harness (fl_veremi_bert 49b2d88)
-    from methods.mobihet_budget import Method as BackboneMethod
 from methods.mobihet_gen import HP as GEN, TRI_B, Method as Gen
 from methods.mobihet_lite import pack, varint_len
 
-ARMS = ("none", "g0", "nb", "nc")
+ARMS = ("none", "nb", "nc")
 RAW_Q_BYTES = 16 * 16 * 4                                                # = methods/mobihet_ablation.RAW_Q_BYTES (a4)
 HP = {"none": [*GEN["DT"], "dtabl=none"],                               # added after MOBIHET_HP + seed
-      "g0": ["dtabl=g0", "synth_step_floor=0", "real_tier_rows=[64,64,64]"],
       "nb": [*GEN["DT"], "dtabl=nb", "real_tier_rows=[64,64,64]", "synth_tier_rows=[[64,64],[64,64],[64,64]]"],
       "nc": [*GEN["DT"], "dtabl=nc"]}
 
 
 class DTAblation:
-    """Mixin placed before Gen (none/nb/nc) or before L4 (g0); also before the mixed BackboneGroup."""
+    """Ablation overrides for the single-backbone and mixed-backbone implementations."""
 
     def __init__(self, env):
         hp = env.hp
         self.dtabl = hp.get("dtabl", "none")
         assert self.dtabl in ARMS, self.dtabl
         assert hp.get("la_mode") == "off", "ablations start from MobiHet (la_mode=off)"
-        assert (self.dtabl == "g0") == (hp.get("synth_step_floor") == 0)
-        assert (self.dtabl == "g0") == (not any(k.startswith("gen_") for k in hp)), "g0 has no generator; others are DT"
+        assert hp.get("synth_step_floor") != 0
+        assert any(k.startswith("gen_") for k in hp)
         if self.dtabl == "nb":
             assert hp["real_tier_rows"] == [64] * 3 and hp["synth_tier_rows"] == [[64, 64]] * 3 and hp["synth_step_floor"] == 16
         super().__init__(env)
-        if self.dtabl == "g0":
-            self.select = "random"                                       # every real row trains: nothing to rank
-            for k in ("_score", "_sgen"):
-                self.__dict__.pop(k, None)
         if self.dtabl == "nc":
             assert self.q_bits == 8 and self.q_codec == "mean_fp16" and self.q_agg == "count" and self.kd_bins == 1
-
-    # ---- g0: no generator ----
-    def _bootstrap(self):
-        if self.dtabl != "g0":
-            return super()._bootstrap()
-        env, C = self.env, 16
-        cnt = torch.zeros(env.K, C, device=env.dev)
-        client = torch.repeat_interleave(torch.arange(env.K, device=env.dev), env.train.off[1:] - env.train.off[:-1])
-        cnt.index_put_((client, env.train.Y.long()), torch.ones(len(client), device=env.dev), accumulate=True)
-        self.cnt = cnt                                                   # n_kc: the weights of the class-Q pooling
-        self.la_shift = torch.zeros(env.K, C, device=env.dev)
-        self.labels = torch.arange(self.aux, device=env.dev) % C
-        self.km = 1                                                      # mobihet_gen's guard; nothing is ever sampled
-        self.bootstrap_bytes = {"up": 4 * C, "down": 0}
-
-    def _loss_tier(self, ctx):
-        if self.dtabl != "g0":
-            return super()._loss_tier(ctx)
-        cfg, real = self.env.cfg, ctx.mask
-        G = ctx.Gfix
-        z, new_b = grouped.TRAIN(ctx.P, ctx.B, ctx.x, cfg, mask=real, train=True)
-        member = z.dim() == 4                                            # TabM (G, b, K, 16): every term per member, averaged
-        shift = self._shift[:, None, None, :] if member else self._shift[:, None, :]
-        loss = local.ce_loss(z + shift, ctx.y, real)
-        logp = F.log_softmax(z, -1)
-        with torch.no_grad():
-            pr = logp.detach().exp()
-            pr = pr.mean(2) if member else pr
-            at = (torch.arange(G, device=z.device)[:, None].expand_as(ctx.y), ctx.y)
-            self._csum.index_put_(at, torch.where(real[..., None], pr, 0.0), accumulate=True)
-            if hasattr(self, "_seen"):                                   # unset when a test calls the loss alone
-                self._seen.index_put_(at, real.float(), accumulate=True)
-                self._trained += real.sum()
-        if self.Q is not None:
-            with cost_scope.scope("client.distillation"):
-                lq = self.Q.clamp_min(1e-6).log()[ctx.y]
-                lq = lq[:, :, None] if member else lq
-                kd = (lq.exp() * (lq - logp)).sum(-1)
-                loss = loss + local.masked_mean(kd.mean(2) if member else kd, real)
-        if cfg.get("model") == "sae":                                    # as mobihet_backbone: explicit zero gradient, decoder
-            loss = loss + grouped.sae_regularizer(ctx.P, ctx.x, None, real, cfg)
-        return loss, new_b
 
     # ---- nc: no codec ----
     def _copula_bootstrap(self, client, NB=256):
