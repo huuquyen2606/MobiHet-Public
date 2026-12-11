@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -21,7 +22,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, required=True)
     a = ap.parse_args()
-    root = Path(data.find_root())
+    root = Path(os.environ.get("MOBIHET_DATA_ROOT") or data.find_root())
     labels = json.loads((root/"label_mapping.json").read_text())
     expected_labels = json.loads((ROOT/"knowledge/label_mapping.json").read_text())["label_to_id"]
     if labels.get("label_to_id", labels) != expected_labels:

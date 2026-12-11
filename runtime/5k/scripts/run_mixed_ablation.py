@@ -1,8 +1,4 @@
-"""MobiHet DT ablation on one mixed-model case (owner 02/12/2026): scripts/run_mixed_l4.py
-unchanged, with methods/mobihet_dtabl_mixed.py and the arm's hp (methods/mobihet_dtabl.HP) on top of MOBIHET_HP. Same CLI plus --dtabl.
-
-    torchrun --standalone --nproc_per_node=2 scripts/run_mixed_dtabl.py --dtabl g0 --case case2 --seed 42 --out runs/x --compile
-"""
+"""Run one MobiHet ablation on a mixed-backbone scenario."""
 from pathlib import Path
 import sys
 
@@ -11,7 +7,7 @@ sys.path.insert(0, str(ROOT))
 
 from methods.mobihet_dtabl import HP as DTABL_HP
 from methods.mobihet_dtabl_mixed import Method
-from scripts import run_mixed_l4 as R
+from scripts import run_mixed_mobihet as R
 
 
 def main():
@@ -24,7 +20,7 @@ def main():
     l4_hp = R.l4_hp
     R.l4_hp = lambda seed, overrides=(): l4_hp(seed, [*DTABL_HP[arm], *overrides])
     R.Method = Method
-    sys.argv = [str(ROOT / "scripts/run_mixed_l4.py"), *argv]
+    sys.argv = [str(ROOT / "scripts/run_mixed_mobihet.py"), *argv]
     R.main()
 
 

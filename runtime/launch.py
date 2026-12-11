@@ -78,23 +78,23 @@ def main(component, *, configuration=None, argv=None):
             arm = args.arm if component == "ablation" else "dt"
             flags += ["--method", "mobihet", "--mobihet-arm", arm]
         elif component == "proposed":
-            runner = "run_mixed_gen"
+            runner = "run_mixed_proposed"
             flags += ["--gen", "DT"]
         else:
-            runner = "run_mixed_dtabl"
+            runner = "run_mixed_ablation"
             flags += ["--dtabl", args.arm]
     else:
         method = "mobihet_gen" if component == "proposed" else "mobihet_dtabl"
         if backbone == "bert":
-            cwd /= "bert-proposed" if args.scale == "5k" else "bert"
+            cwd /= "featurebert"
             runner = "run_featurebert"
         sys.path.insert(0, str(cwd))
         if backbone == "bert":
             import core
-            from core import local_t3
+            from core import local_training
 
-            core.local = local_t3
-            sys.modules["core.local"] = local_t3
+            core.local = local_training
+            sys.modules["core.local"] = local_training
         module = __import__(f"methods.{method}", fromlist=["HP"])
         arm = "DT" if component == "proposed" else args.arm
         hp += json.loads((ROOT / "mobihet_hparams.json").read_text()) + module.HP[arm]
@@ -104,7 +104,7 @@ def main(component, *, configuration=None, argv=None):
         flags += ["--case", backbone.removeprefix("mixed-"), "--seed", str(args.seed)]
     elif runner != "run_central_backbones":
         if backbone == "bert" and component == "baseline":
-            cwd /= "bert"
+            cwd /= "featurebert"
         elif backbone != "bert":
             flags += ["--backbone", backbone]
         options += ["--set", *hp]

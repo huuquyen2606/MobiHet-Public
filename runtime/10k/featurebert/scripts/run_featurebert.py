@@ -26,9 +26,9 @@ import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import core
-from core import local_t3
-core.local = local_t3
-sys.modules["core.local"] = local_t3
+from core import local_training
+core.local = local_training
+sys.modules["core.local"] = local_training
 from core import data, fl, grouped, local, metrics  # noqa: E402
 from core.bert import cfg_full
 

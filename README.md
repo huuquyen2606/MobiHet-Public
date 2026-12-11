@@ -16,8 +16,8 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 | `proposed/` | MobiHet experiment entry point |
 | `baseline/` | Federated and centralized baseline entry point |
 | `ablation/` | G0 removes generated data, NB removes row budgeting, and NC removes compression |
-| `experiments/` | 18 run configurations, one per scale and scenario |
-| `runtime/` | Training code, model implementations, and fixed backbone assignments |
+| `experiments/` | 18 run configurations, with fixed backbone assignments in the six mixed scenarios |
+| `runtime/` | Training code and model implementations, with one FeatureBERT package per scale |
 
 ## Experimental protocol
 
@@ -54,3 +54,7 @@ torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp a
 ```
 
 Run `python experiments/run.py experiments/5k/bert proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
+
+A successful smoke run writes one round to `outputs/fedavg/rounds.jsonl`. Full runs write round-level metrics to their output directories.
+
+For CANPerFL, first train FedAvg with the same scale, backbone, and seed. Pass its round-50 state to the baseline entry point using `--fedavg-state`. For a 5k centralized baseline, build the cache with `python runtime/5k/scripts/prepare_central_cache.py --cache cache/central`, then select `baseline --method centralized` and pass `--cache cache/central`.

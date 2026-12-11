@@ -1,5 +1,5 @@
 """MobiHet ablations (owner 24/11/2026, docs/research/mobihet-ablation.md). Each arm starts from full MobiHet = L4 without
-logit adjustment (hp la_mode=off, scripts/build_l4_fl.py MOBIHET_HP); hp `ablation`:
+logit adjustment (hp la_mode=off, scripts/mobihet_settings.py MOBIHET_HP); hp `ablation`:
 
   none  MobiHet unchanged (control: must reproduce the MobiHet run of the same seed).
   a1    w/o synthetic data (C4 + C6). Each vehicle trains plain CE(z, y) on every real row, batch 64, no step floor

@@ -1,8 +1,4 @@
-"""MobiHet with a GEN generator arm on one mixed-model case (owner 02/12/2026: MobiHet DT = main method): scripts/run_mixed_l4.py
-unchanged, with methods/mobihet_gen_mixed.py and the arm's hp (methods/mobihet_gen.HP) on top of MOBIHET_HP. Same CLI plus --gen.
-
-    torchrun --standalone --nproc_per_node=2 scripts/run_mixed_gen.py --gen DT --case case2 --seed 42 --out runs/x --compile
-"""
+"""Run MobiHet on a mixed-backbone scenario."""
 from pathlib import Path
 import sys
 
@@ -11,7 +7,7 @@ sys.path.insert(0, str(ROOT))
 
 from methods.mobihet_gen import HP as GEN_HP
 from methods.mobihet_gen_mixed import Method
-from scripts import run_mixed_l4 as R
+from scripts import run_mixed_mobihet as R
 
 
 def main():
@@ -24,7 +20,7 @@ def main():
     l4_hp = R.l4_hp
     R.l4_hp = lambda seed, overrides=(): l4_hp(seed, [*GEN_HP[arm], *overrides])
     R.Method = Method
-    sys.argv = [str(ROOT / "scripts/run_mixed_l4.py"), *argv]
+    sys.argv = [str(ROOT / "scripts/run_mixed_mobihet.py"), *argv]
     R.main()
 
 

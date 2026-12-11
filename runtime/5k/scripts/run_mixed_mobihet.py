@@ -1,7 +1,7 @@
-"""MobiHet L4 on one mixed-model case (methods/mobihet_mixed_l4.py): frozen assignment, protocol and L4 hp (seed only).
+"""Train MobiHet on one mixed-backbone scenario with its fixed client assignment.
 
-    torchrun --standalone --nproc_per_node=2 scripts/run_mixed_l4.py --case case1 --seed 42 --out runs/x --compile   # 2xT4
-    python scripts/run_mixed_l4.py --case case2 --seed 42 --out runs/smoke --smoke-clients 30 --stop-after 2      # probe
+    torchrun --standalone --nproc_per_node=2 scripts/run_mixed_mobihet.py --case case1 --seed 42 --out runs/x --compile   # 2xT4
+    python scripts/run_mixed_mobihet.py --case case2 --seed 42 --out runs/smoke --smoke-clients 30 --stop-after 2      # probe
 
 Same checkpoint contract as scripts/run_mixed_fl.py: checkpoint-rNNN/state_rank<r>.pt written by every rank, then
 checkpoint.json (round + config hash) by rank 0, previous checkpoint removed; resume truncates rounds.jsonl to the committed
@@ -25,9 +25,9 @@ import torch
 
 from core import fl, local, grouped, metrics
 from core.dagsnet import width
-from core.model_assignment import CASES, load_assignment, sha256
+from core.model_assignment import CASES, csv_bytes, load_assignment, sha256
 from methods.mobihet_mixed_l4 import Method
-from scripts.build_l4_fl import MOBIHET_HP
+from scripts.mobihet_settings import MOBIHET_HP
 from scripts.run_fl import PROTOCOL
 
 
@@ -39,7 +39,7 @@ def atomic_json(path, value):
 
 def source_hash():
     files = [p for folder in ("core", "methods") for p in (ROOT/folder).glob("*.py")]
-    files += [Path(__file__), ROOT/"scripts/build_l4_fl.py", ROOT/"scripts/run_fl.py", ROOT/"scripts/run_p21_recovery.py"]
+    files += [Path(__file__), ROOT/"scripts/mobihet_settings.py", ROOT/"scripts/run_fl.py", ROOT/"scripts/training_diagnostics.py"]
     h = hashlib.sha256()
     for p in sorted(files):
         h.update(p.relative_to(ROOT).as_posix().encode()); h.update(p.read_bytes())
@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--case", choices=CASES, required=True)
     ap.add_argument("--seed", type=int, choices=(41, 42, 43), required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--assignment-dir", type=Path, default=ROOT/"results/mixed-model-v1")
+    ap.add_argument("--assignment-dir", type=Path, help="optional directory with a locked assignment bundle")
     ap.add_argument("--cache", default=None, help="local probes: data cache directory")
     ap.add_argument("--smoke-clients", type=int, default=0, help="probe: this many clients, balanced over backbones")
     ap.add_argument("--clients", default="", help="probe: exact client ids (comma list; local caches hold fixed panels)")
@@ -119,7 +119,7 @@ def main():
         backend = "compiled"
     args.out.mkdir(parents=True, exist_ok=True)
     config = dict(method="mobihet_l4", case=args.case, hp=hp, world=env.world, clients=env.all_ids.tolist(),
-                  test_set=args.test_set, assignment_sha256=sha256((args.assignment_dir/f"{args.case}.csv").read_bytes()),
+                  test_set=args.test_set, assignment_sha256=sha256(csv_bytes(args.case)),
                   source_sha256=source_hash(), backend=backend, payload_bytes=method.payload_bytes(),
                   groups={e.model: dict(cfg=e.cfg, hp=e.hp, stored_parameters=e.lay.P, buffers=e.lay.B,
                                         clients=len(e.all_ids)) for e in method.envs})

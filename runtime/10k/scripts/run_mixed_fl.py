@@ -16,9 +16,8 @@ import torch
 
 from core import data, fl, local, grouped, metrics
 from core.dagsnet import width
-from core.model_assignment import CASES, load_assignment, sha256
-from methods.mixed import Method as Baseline
-from scripts.build_10k_plan import MIXED_METHODS
+from core.model_assignment import CASES, csv_bytes, load_assignment, sha256
+from methods.mixed import METHODS as BASELINE_METHODS, Method as Baseline
 from scripts.mixed_10k_communication import communication, support_counts
 
 
@@ -44,8 +43,8 @@ def atomic_json(path, value):
 
 def source_hash():
     files = [p for folder in ("core", "methods") for p in (ROOT/folder).glob("*.py")]
-    files += [Path(__file__), ROOT/"scripts/run_p21_recovery.py",
-              ROOT/"scripts/build_10k_plan.py", ROOT/"scripts/mixed_10k_communication.py"]
+    files += [Path(__file__), ROOT/"scripts/training_diagnostics.py",
+              ROOT/"scripts/mixed_10k_communication.py"]
     h = hashlib.sha256()
     for p in sorted(files):
         h.update(p.relative_to(ROOT).as_posix().encode()); h.update(p.read_bytes())
@@ -55,10 +54,10 @@ def source_hash():
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--case", choices=CASES, required=True)
-    ap.add_argument("--method", choices=MIXED_METHODS, required=True)
+    ap.add_argument("--method", choices=(*BASELINE_METHODS, "mobihet"), required=True)
     ap.add_argument("--seed", type=int, choices=(41, 42, 43), required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--assignment-dir", type=Path, default=ROOT/"results/mixed-model-10k-v1")
+    ap.add_argument("--assignment-dir", type=Path, help="optional directory with a locked assignment bundle")
     ap.add_argument("--clients", help="Explicit client panel for diagnostics and FLOP counting")
     ap.add_argument("--group-rows", type=int, default=0, help="Override baseline packing for FLOP counting")
     ap.add_argument("--smoke-clients", type=int, default=0)
@@ -176,7 +175,7 @@ def main():
               dict((g.name, g) for g in method.groups))
     config = dict(dataset=data.CONTRACT["dataset"], dataset_sha256=data.CONTRACT_SHA256, method=args.method, case=args.case, hp=hp, world=env.world,
                   clients=env.all_ids.tolist(), smoke_rows=args.smoke_rows,
-                  assignment_sha256=sha256((args.assignment_dir/f"{args.case}.csv").read_bytes()),
+                  assignment_sha256=sha256(csv_bytes(args.case)),
                   source_sha256=source_hash(), backend=backend, payload_bytes=method.payload_bytes(),
                   class_support=support, groups={
                       name: dict(cfg=g.cfg, stored_parameters=g.lay.P, buffers=g.lay.B,

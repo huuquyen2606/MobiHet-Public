@@ -95,13 +95,16 @@ def load_assignment(directory, case, client_ids=None):
     Future runners must record the CSV hash in checkpoint/config and compare on resume.
     Loading this module alone does not add mixed-model support to the existing runner.
     """
-    directory = Path(directory)
-    expected = bundle()
-    if (directory / "manifest.json").read_bytes() != expected["manifest.json"]:
-        raise ValueError("Assignment manifest differs from the locked specification")
-    filename = f"{case}.csv"
-    raw = (directory / filename).read_bytes()
-    if raw != expected[filename]:
+    if directory is None:
+        scale = Path(__file__).resolve().parents[1].name
+        path = Path(__file__).resolve().parents[3] / "experiments" / scale / f"mixed-{case}" / "backbone-assignment.csv"
+    else:
+        directory = Path(directory)
+        if (directory / "manifest.json").read_bytes() != bundle()["manifest.json"]:
+            raise ValueError("Assignment manifest differs from the locked specification")
+        path = directory / f"{case}.csv"
+    raw = path.read_bytes()
+    if raw != csv_bytes(case):
         raise ValueError(f"Assignment content/hash mismatch: {case}")
     rows = csv.DictReader(io.StringIO(raw.decode("utf-8")))
     result = {int(row["client_id"]): row["model"] for row in rows}

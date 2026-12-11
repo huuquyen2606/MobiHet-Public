@@ -16,7 +16,7 @@ import torch
 
 from core import fl, local, grouped, metrics
 from core.dagsnet import width
-from core.model_assignment import CASES, load_assignment, sha256
+from core.model_assignment import CASES, csv_bytes, load_assignment, sha256
 from methods.mixed import Method, METHODS
 
 
@@ -41,7 +41,7 @@ def main():
     ap.add_argument("--method", choices=METHODS, required=True)
     ap.add_argument("--seed", type=int, choices=(41, 42, 43), required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--assignment-dir", type=Path, default=ROOT/"results/mixed-model-v1")
+    ap.add_argument("--assignment-dir", type=Path, help="optional directory with a locked assignment bundle")
     ap.add_argument("--smoke-clients", type=int, default=0)
     ap.add_argument("--smoke-rows", type=int, default=0, help="Diagnostic only: cap each client's train/test rows")
     ap.add_argument("--stop-after", type=int, default=50)
@@ -106,7 +106,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     config = dict(method=args.method, case=args.case, hp=hp, world=env.world,
                   clients=env.all_ids.tolist(), smoke_rows=args.smoke_rows,
-                  assignment_sha256=sha256((args.assignment_dir/f"{args.case}.csv").read_bytes()),
+                  assignment_sha256=sha256(csv_bytes(args.case)),
                   source_sha256=source_hash(), backend=backend, payload_bytes=method.payload_bytes(),
                   groups={g.name: dict(cfg=g.cfg, stored_parameters=g.lay.P, buffers=g.lay.B,
                                       train_amp=g.hp.get("amp", True)) for g in method.groups})
