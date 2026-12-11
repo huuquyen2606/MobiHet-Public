@@ -87,7 +87,7 @@ def main(component, *, configuration=None, argv=None):
         method = "mobihet_gen" if component == "proposed" else "mobihet_dtabl"
         if backbone == "bert":
             cwd /= "bert-proposed" if args.scale == "5k" else "bert"
-            runner = "run_t3"
+            runner = "run_featurebert"
         sys.path.insert(0, str(cwd))
         if backbone == "bert":
             import core
