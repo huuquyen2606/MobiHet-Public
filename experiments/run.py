@@ -6,16 +6,18 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from runtime.launch import main
+from runtime.launch import main as launch
 
 
-if __name__ == "__main__":
+def main(directory=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("configuration", type=Path, help="experiment directory containing config.json")
+    if directory is None:
+        parser.add_argument("configuration", type=Path, help="experiment directory containing config.json")
     parser.add_argument("component", choices=("proposed", "baseline", "ablation"))
     parser.add_argument("options", nargs=argparse.REMAINDER)
     args = parser.parse_args()
-    directory = args.configuration
+    if directory is None:
+        directory = args.configuration
     if not directory.exists() and directory.resolve().is_relative_to(ROOT / "experiments"):
         directory = ROOT / "runtime" / "scenarios" / directory.resolve().relative_to(ROOT / "experiments")
     try:
@@ -24,4 +26,8 @@ if __name__ == "__main__":
         parser.error(str(error))
     if not isinstance(configuration, dict):
         parser.error("config.json must contain a JSON object")
-    main(args.component, configuration=configuration, argv=args.options)
+    launch(args.component, configuration=configuration, argv=args.options)
+
+
+if __name__ == "__main__":
+    main()
