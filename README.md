@@ -16,8 +16,9 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 | `proposed/` | MobiHet experiment entry point |
 | `baseline/` | Federated and centralized baseline entry point |
 | `ablation/` | G0 removes generated data, NB removes row budgeting, and NC removes compression |
-| `experiments/` | 18 scenario directories containing run configurations and any scenario-specific inputs or code |
-| `runtime/` | Training code and model implementations shared across scenarios |
+| `experiments/run.py` | Shared launcher for all scenarios and methods |
+| `runtime/scenarios/` | 18 scenario configurations and the fixed mixed-backbone assignments |
+| `runtime/engines/` | Training and model code used by the launcher |
 
 ## Experimental protocol
 
@@ -40,21 +41,21 @@ python scripts/analysis/p4_sidecar.py data/v2 data/p4
 python -m src.v2.scale fit --data data/v2 --extra data/map data/p4 --features configs/veremi-nextgen-features.json --out data/scaler.json
 python -m src.v2.scale apply --data data/v2 --extra data/map data/p4 --scaler data/scaler.json --out data/veremi-nextgen-5k
 cp data/v2/clients.parquet data/veremi-nextgen-5k/
-cp ../runtime/5k/knowledge/label_mapping.json data/veremi-nextgen-5k/
+cp ../runtime/engines/5k/knowledge/label_mapping.json data/veremi-nextgen-5k/
 python -m src.v2.subclients --data data/veremi-nextgen-5k --out data/veremi-nextgen-10k
 cd ..
 ```
 
-Select one directory under `experiments/5k/` or `experiments/10k/` and set `MOBIHET_DATA_ROOT` to the absolute path of the corresponding processed dataset. Each directory fixes the scale and scenario, including FeatureBERT. Select the experiment component on the command line. Run the following examples from the repository root.
+Select one directory under `runtime/scenarios/5k/` or `runtime/scenarios/10k/` and set `MOBIHET_DATA_ROOT` to the absolute path of the corresponding processed dataset. Each directory fixes the scale and scenario, including FeatureBERT. Select the experiment component on the command line. Run the following examples from the repository root.
 
 ```bash
-torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp proposed --seed 42 --out outputs/mobihet --compile
-torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp baseline --method fedavg --seed 42 --out outputs/fedavg --compile
-torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp ablation --arm g0 --seed 42 --out outputs/g0 --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py runtime/scenarios/5k/mlp proposed --seed 42 --out outputs/mobihet --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py runtime/scenarios/5k/mlp baseline --method fedavg --seed 42 --out outputs/fedavg --compile
+torchrun --standalone --nproc-per-node=2 experiments/run.py runtime/scenarios/5k/mlp ablation --arm g0 --seed 42 --out outputs/g0 --compile
 ```
 
-Run `python experiments/run.py experiments/5k/bert proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
+Run `python experiments/run.py runtime/scenarios/5k/bert proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
 
 A successful smoke run writes one round to `outputs/fedavg/rounds.jsonl`. Full runs write round-level metrics to their output directories.
 
-For CANPerFL, first train FedAvg with the same scale, backbone, and seed. Pass its round-50 state to the baseline entry point using `--fedavg-state`. For a 5k centralized baseline, build the cache with `python runtime/5k/scripts/prepare_central_cache.py --cache cache/central`, then select `baseline --method centralized` and pass `--cache cache/central`.
+For CANPerFL, first train FedAvg with the same scale, backbone, and seed. Pass its round-50 state to the baseline entry point using `--fedavg-state`. For a 5k centralized baseline, build the cache with `python runtime/engines/5k/scripts/prepare_central_cache.py --cache cache/central`, then select `baseline --method centralized` and pass `--cache cache/central`.

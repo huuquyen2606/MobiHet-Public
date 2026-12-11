@@ -7,10 +7,9 @@ import random
 from collections import Counter
 from pathlib import Path
 
-CONTRACT = json.loads((Path(__file__).resolve().parents[1] / "knowledge/dataset_contract.json").read_text())
-N_CLIENTS = CONTRACT["client_count"]
+N_CLIENTS = 5343
 ASSIGNMENT_SEED = 2026
-DATASET = CONTRACT["dataset"]
+DATASET = "veremi-nextgen-v4-scaled-per-vehicle"
 CASES = {
     "case1": [("dagsnet", 30), ("bert", 30), ("cnn-bigru-attention", 40)],
     "case2": [("tabm", 30), ("sae", 30), ("mlp", 40)],
@@ -57,7 +56,7 @@ def bundle():
     meta = {
         "schema_version": 1,
         "dataset": DATASET,
-        "partition": "fixed supplied subclient partition (10003 clients from 5343 parent vehicles); train+val -> test",
+        "partition": "unchanged natural receiver-vehicle clients; train+val -> test",
         "client_count": N_CLIENTS,
         "client_id_range": [0, N_CLIENTS - 1],
         "assignment_seed": ASSIGNMENT_SEED,
@@ -97,7 +96,7 @@ def load_assignment(directory, case, client_ids=None):
     """
     if directory is None:
         scale = Path(__file__).resolve().parents[1].name
-        path = Path(__file__).resolve().parents[3] / "experiments" / scale / f"mixed-{case}" / "backbone-assignment.csv"
+        path = Path(__file__).resolve().parents[3] / "scenarios" / scale / f"mixed-{case}" / "backbone-assignment.csv"
     else:
         directory = Path(directory)
         if (directory / "manifest.json").read_bytes() != bundle()["manifest.json"]:

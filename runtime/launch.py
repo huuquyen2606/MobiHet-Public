@@ -43,14 +43,14 @@ def main(component, *, configuration=None, argv=None):
         index = options.index("--cache") + 1
         if index < len(options) and options[index] and not options[index].startswith("-"):
             options[index] = str(Path(options[index]).resolve())
-    cwd = ROOT / args.scale
+    cwd = ROOT / "engines" / args.scale
     runner = "run_fl"
     hp = [f"seed={args.seed}"]
     flags = ["--out", str(args.out.resolve())]
     backbone = "cnn-bigru-attention" if args.scenario == "cnn-bigru" else args.scenario
     mixed = backbone.startswith("mixed-")
     if backbone == "bert":
-        featurebert_runtime = ROOT.parent / "experiments" / args.scale / "bert" / "runtime"
+        featurebert_runtime = cwd / "featurebert"
 
     if component == "baseline":
         method = args.method
