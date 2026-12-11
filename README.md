@@ -58,3 +58,15 @@ Run `python runtime/engines/5k/mlp/run.py proposed --help` to inspect the option
 A successful smoke run writes one round to `outputs/fedavg/rounds.jsonl`. Full runs write round-level metrics to their output directories.
 
 For CANPerFL, first train FedAvg with the same scale, backbone, and seed. Pass its round-50 state to the baseline entry point using `--fedavg-state`. For a 5k centralized baseline, build the cache with `python runtime/shared/5k/scripts/prepare_central_cache.py --cache cache/central`, then select `baseline --method centralized` and pass `--cache cache/central`.
+
+## Final-checkpoint inference
+
+Use the inference checkpoint for the desired scale, scenario, method, and seed. For a personalized checkpoint, select the shard containing the target client and pass `--client-id`. Run the command from the repository root with a NumPy array of scaled features in preprocessing column order, with shape `(N, 77)`.
+
+```bash
+python runtime/inference.py --scale 10k \
+  --checkpoint 10k-mlp-fedavg-s42-r050-inference.pt \
+  --features features.npy --out predictions.npy
+```
+
+The output stores one predicted class index per input row.
