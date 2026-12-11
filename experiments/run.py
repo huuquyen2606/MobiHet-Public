@@ -18,8 +18,12 @@ def main(directory=None):
     args = parser.parse_args()
     if directory is None:
         directory = args.configuration
-    if not directory.exists() and directory.resolve().is_relative_to(ROOT / "experiments"):
-        directory = ROOT / "runtime" / "scenarios" / directory.resolve().relative_to(ROOT / "experiments")
+    if not directory.exists():
+        resolved = directory.resolve()
+        for previous in (ROOT / "experiments", ROOT / "runtime" / "scenarios"):
+            if resolved.is_relative_to(previous):
+                directory = ROOT / "runtime" / "engines" / resolved.relative_to(previous)
+                break
     try:
         configuration = json.loads((directory / "config.json").read_text())
     except (OSError, ValueError) as error:
