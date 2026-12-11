@@ -63,6 +63,8 @@ For CANPerFL, first train FedAvg with the same scale, backbone, and seed. Pass i
 
 Use the inference checkpoint for the desired scale, scenario, method, and seed. For a personalized checkpoint, select the shard containing the target client and pass `--client-id`. Run the command from the repository root with a NumPy array of scaled features in preprocessing column order, with shape `(N, 77)`.
 
+FedProto, FedTGP, and TinyProto checkpoints default to prototype classification. V2X-HtFL defaults to its ETF classifier. Use `--view client` or `--view client_proto` to select an explicit view for these methods.
+
 ```bash
 python runtime/inference.py --scale 10k \
   --checkpoint 10k-mlp-fedavg-s42-r050-inference.pt \
