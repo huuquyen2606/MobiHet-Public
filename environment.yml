@@ -1,0 +1,14 @@
+name: mobihet
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch==2.13.0+cu130
+      - numpy==2.5.2
+      - pyarrow==25.0.0
+      - pandas==3.0.5
+      - scipy==1.17.1
+      - scikit-learn==1.9.0
+      - orjson

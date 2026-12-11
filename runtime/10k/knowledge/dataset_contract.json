@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dataset": "veremi-nextgen-v4-scaled-10k",
+  "client_count": 10003,
+  "parent_client_count": 5343,
+  "feature_count": 77,
+  "class_count": 16,
+  "fold_rows": {
+    "train": 32685166,
+    "val": 4676107,
+    "test": 9347679
+  },
+  "split_rows": {
+    "train": 37361273,
+    "test": 9347679
+  },
+  "partition_seed": 20261121,
+  "partition_alpha": 0.1,
+  "sidecar_sha256": {
+    "split.json": "84ac5f6738f1ac32c6db6c8fa349a3470e3baea0a75ddea31ed0d31fb11c2fa4",
+    "clients.parquet": "feb6e6d461d82d41d6cb815a7310a9f7a861877635f790fb91a55af77cb12f90",
+    "label_mapping.json": "3c2099e5bc9346e348d1ed3454eeb960fcd0aa17b93ba03635acaca9dfd8b483",
+    "scaler.json": "b9f83d0138769e39d907f2f917b2b078c79099c0685d93486e2a34db4785137a"
+  }
+}
