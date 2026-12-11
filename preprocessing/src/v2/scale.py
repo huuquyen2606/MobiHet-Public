@@ -1,8 +1,8 @@
 """Normalisation, the last step (split → features → selection → scale): fit on fold = train only, then transform every fold.
 
 Usage (env nckh, from repo root):
-    python -m src.v2.scale fit --data data/v3 --extra data/v3-map --features <features.json> --out data/v4-scaler.json
-    python -m src.v2.scale apply --data data/v3 --extra data/v3-map --scaler data/v4-scaler.json --out data/v4-scaled [--workers 4]
+    python -m src.v2.scale fit --data data/v3 --extra data/v3-map --features <features.json> --out data/scaler.json
+    python -m src.v2.scale apply --data data/v3 --extra data/v3-map --scaler data/scaler.json --out data/veremi-nextgen-5k [--workers 4]
 `features.json` is a JSON list of feature names; `--extra` dirs are row-aligned sidecars with the same relative paths.
 
 Transform per feature: CDF → standard normal. The CDF is a histogram of sign(x)·log1p(|x|/UNIT) on BINS fixed bins; in FL each

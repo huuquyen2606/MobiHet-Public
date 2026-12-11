@@ -1,7 +1,7 @@
 """Split the largest clients of a per-vehicle dataset into 5 sub-clients each (label-skew Dirichlet), so the total reaches a target.
 
 Usage (env nckh, from repo root):
-    python -m src.v2.subclients --data data/v4-scaled --out data/v4-scaled-10k [--target 10000 --parts 5 --alpha 0.1 --workers 4]
+    python -m src.v2.subclients --data data/veremi-nextgen-5k --out data/veremi-nextgen-10k [--target 10000 --parts 5 --alpha 0.1 --workers 4]
 
 Rule (owner 21/11/2026): sample count = rows of all folds. With N clients, the K largest are split into `parts` each and the
 rest stay whole; K is the smallest number with (N − K) + parts·K ≥ target, the threshold is the size of the K-th largest client.

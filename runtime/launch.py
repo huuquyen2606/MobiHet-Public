@@ -109,6 +109,8 @@ def main(component, *, configuration=None, argv=None):
             flags += ["--backbone", backbone]
         options += ["--set", *hp]
 
+    if os.environ.get("MOBIHET_DATA_ROOT"):
+        os.environ["V4_ROOT"] = os.environ["MOBIHET_DATA_ROOT"]
     for variable in ("V4_ROOT", "V4_NPY"):
         if os.environ.get(variable):
             os.environ[variable] = str(Path(os.environ[variable]).resolve())

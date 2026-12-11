@@ -21,7 +21,7 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 
 ## Experimental protocol
 
-The study evaluates six single-backbone scenarios and three mixed-backbone scenarios at both client scales. The standard federated schedule uses 50 rounds, one local epoch per round, and seeds 41, 42, and 43. CANPerFL uses a FedAvg model trained for 50 rounds, followed by 10 fine-tuning rounds. Global models are evaluated on the full test set. Personalized model results pool the confusion matrices from each client's held-out partition.
+The study evaluates six single-backbone scenarios and three mixed-backbone scenarios at both client scales. FeatureBERT is a single-backbone scenario. In mixed scenarios, FeatureBERT uses the shared mixed-backbone runtime and the method's configured adapter. The standard federated schedule uses 50 rounds, one local epoch per round, and seeds 41, 42, and 43. CANPerFL uses a FedAvg model trained for 50 rounds, followed by 10 fine-tuning rounds. Global models are evaluated on the full test set. Personalized model results pool the confusion matrices from each client's held-out partition.
 
 ## Running the code
 
@@ -37,15 +37,15 @@ python -m src.v2.build --out data/v2
 python -m src.v2.raw --v2 data/v2 --out data/raw-split
 python scripts/analysis/map_sidecar.py data/raw-split data/v2 "$INTAS_NET" data/map
 python scripts/analysis/p4_sidecar.py data/v2 data/p4
-python -m src.v2.scale fit --data data/v2 --extra data/map data/p4 --features configs/features-v4.json --out data/scaler.json
-python -m src.v2.scale apply --data data/v2 --extra data/map data/p4 --scaler data/scaler.json --out data/v4-scaled
-cp data/v2/clients.parquet data/v4-scaled/
-cp ../runtime/5k/knowledge/label_mapping.json data/v4-scaled/
-python -m src.v2.subclients --data data/v4-scaled --out data/v4-scaled-10k
+python -m src.v2.scale fit --data data/v2 --extra data/map data/p4 --features configs/veremi-nextgen-features.json --out data/scaler.json
+python -m src.v2.scale apply --data data/v2 --extra data/map data/p4 --scaler data/scaler.json --out data/veremi-nextgen-5k
+cp data/v2/clients.parquet data/veremi-nextgen-5k/
+cp ../runtime/5k/knowledge/label_mapping.json data/veremi-nextgen-5k/
+python -m src.v2.subclients --data data/veremi-nextgen-5k --out data/veremi-nextgen-10k
 cd ..
 ```
 
-Select one directory under `experiments/5k/` or `experiments/10k/` and set `V4_ROOT` to the absolute path of the corresponding processed dataset. Each directory fixes the scale and scenario, including FeatureBERT. Select the experiment component on the command line. Run the following examples from the repository root.
+Select one directory under `experiments/5k/` or `experiments/10k/` and set `MOBIHET_DATA_ROOT` to the absolute path of the corresponding processed dataset. Each directory fixes the scale and scenario, including FeatureBERT. Select the experiment component on the command line. Run the following examples from the repository root.
 
 ```bash
 torchrun --standalone --nproc-per-node=2 experiments/run.py experiments/5k/mlp proposed --seed 42 --out outputs/mobihet --compile
