@@ -2,7 +2,7 @@
 
 MobiHet's generator (_km_synth: class -> KM cluster -> z = mu + L eps -> inverse marginal CDF) depends on no vehicle: every
 vehicle draws i.i.d. rows of the same global mixture. MobiHet draws them fresh on every grouped step at the round's widest
-dose (64) and compact then cuts each group to its own widest dose. Every knob at its default = mobihet_l4 bit-exact.
+dose (64) and compact then cuts each group to its own widest dose. Every knob at its default = mobihet_backbone bit-exact.
 
   gen_mode  "step" (MobiHet) | "demand" | "pool"
       demand: draw only the synthetic rows the step trains on (the loss's keep mask: active vehicle, its own dose,
@@ -37,9 +37,9 @@ import torch
 
 from core import local
 try:
-    from methods.mobihet_l4 import Method as L4
+    from methods.mobihet_backbone import Method as BackboneMethod
 except ModuleNotFoundError:                                              # FeatureBERT harness (fl_veremi_bert 49b2d88): its L4 =
-    from methods.mobihet_budget import Method as L4                      # mobihet_budget, as in methods/mobihet_ablation.py
+    from methods.mobihet_budget import Method as BackboneMethod                      # mobihet_budget, as in methods/mobihet_ablation.py
 from methods.mobihet_wstudy import active
 
 HP = {"C0": [], "D": ["gen_mode=demand"],                               # screening arms (hp after MOBIHET_HP + seed)
@@ -54,7 +54,7 @@ HP = {"C0": [], "D": ["gen_mode=demand"],                               # screen
 TRI_B = 11                                                               # block width of gen_row=tri (77 = 7 x 11)
 
 
-class Method(L4):
+class Method(BackboneMethod):
     def __init__(self, env):
         super().__init__(env)
         hp = env.hp

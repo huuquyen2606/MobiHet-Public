@@ -6,7 +6,7 @@ import torch
 import torch.nn.functional as F
 
 from core import grouped, local
-from methods.mobihet_l4_base import Method as Base
+from methods.mobihet_base import Method as Base
 from methods.mobihet_study import decode_probability, reception, require_shared
 from methods.mobihet_study_wire import roundtrip
 from scripts.training_diagnostics import GuardedMethod

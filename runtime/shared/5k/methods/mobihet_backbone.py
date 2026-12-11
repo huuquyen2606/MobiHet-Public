@@ -1,7 +1,4 @@
-"""MobiHet FB-L, configuration L4 (owner 19/11/2026), on every single-model backbone of this repo.
-
-methods/mobihet*.py are byte copies of ../mobihet (method a4147a1b..., L4 r50 audited there for DAGSNet and FeatureBERT).
-This subclass only adapts the per-step loss to backbones whose forward differs from DAGSNet's (G, n, 16) logits:
+"""Adapt the MobiHet per-step loss to backbones whose forward differs from DAGSNet's (G, n, 16) logits:
 
   tabm  logits (G, n, K members, 16), trained like the TabM baselines (core.local.ce_loss): every loss term is computed per
         member and averaged over members. Row score for real_select = member-mean CE; class-Q packet = member-mean
@@ -26,11 +23,11 @@ class Method(Budget):
         if model == "sae":
             loss, new_b = super()._loss_tier(ctx)
             return loss + grouped.sae_regularizer(ctx.P, ctx.x, None, ctx.mask, self.env.cfg), new_b
-        # mixed-adapter (methods/mobihet_mixed_l4.py): TabM keeps its 4 member logits; the adapter itself gives every unused
+        # mixed-adapter (methods/mobihet_mixed.py): TabM keeps its 4 member logits; the adapter itself gives every unused
         # native parameter (SAE decoder) its explicit zero gradient, so only the TabM branch differs there.
         if self.env.cfg.get("backbone", model) != "tabm":
             return super()._loss_tier(ctx)
-        assert self.budget, "TabM path is defined for the L4 row budget"
+        assert self.budget, "TabM path is defined for the MobiHet row budget"
         G, b, a = ctx.Gfix, ctx.x.shape[1], self.aux
         xg, lab = self._synth(ctx)
         rows = self._rows_k[ctx.clients][:, None]

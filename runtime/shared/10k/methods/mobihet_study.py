@@ -14,7 +14,7 @@ import torch.nn.functional as F
 
 from core import data, grouped, local
 from core.optim import GroupAdamW
-from methods.mobihet_l4_base import Method as Base
+from methods.mobihet_base import Method as Base
 from methods.mobihet_study_wire import roundtrip
 
 

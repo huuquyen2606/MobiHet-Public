@@ -17,7 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from core import grouped, local
-from methods.mobihet_l4_base import Method as Base
+from methods.mobihet_base import Method as Base
 from methods.mobihet_next import Method as Live
 from methods.mobihet_rstudy import Replay
 

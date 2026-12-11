@@ -35,9 +35,9 @@ except ImportError:                                                      # Featu
     from types import SimpleNamespace
     cost_scope = SimpleNamespace(scope=lambda name: contextlib.nullcontext())
 try:
-    from methods.mobihet_l4 import Method as L4
+    from methods.mobihet_backbone import Method as BackboneMethod
 except ModuleNotFoundError:                                              # FeatureBERT harness (fl_veremi_bert 49b2d88)
-    from methods.mobihet_budget import Method as L4
+    from methods.mobihet_budget import Method as BackboneMethod
 from methods.mobihet_gen import HP as GEN, TRI_B, Method as Gen
 from methods.mobihet_lite import pack, varint_len
 
@@ -50,7 +50,7 @@ HP = {"none": [*GEN["DT"], "dtabl=none"],                               # added 
 
 
 class DTAblation:
-    """Mixin placed before Gen (none/nb/nc) or before L4 (g0); also before the mixed GroupL4."""
+    """Mixin placed before Gen (none/nb/nc) or before L4 (g0); also before the mixed BackboneGroup."""
 
     def __init__(self, env):
         hp = env.hp
@@ -107,7 +107,7 @@ class DTAblation:
                 lq = lq[:, :, None] if member else lq
                 kd = (lq.exp() * (lq - logp)).sum(-1)
                 loss = loss + local.masked_mean(kd.mean(2) if member else kd, real)
-        if cfg.get("model") == "sae":                                    # as mobihet_l4: explicit zero gradient, decoder
+        if cfg.get("model") == "sae":                                    # as mobihet_backbone: explicit zero gradient, decoder
             loss = loss + grouped.sae_regularizer(ctx.P, ctx.x, None, real, cfg)
         return loss, new_b
 

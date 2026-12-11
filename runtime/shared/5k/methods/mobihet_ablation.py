@@ -15,8 +15,8 @@ logit adjustment (hp la_mode=off, scripts/mobihet_settings.py MOBIHET_HP); hp `a
 The former a3 (w/o logit adjustment) is MobiHet itself since 24/11. The L4-based ablations (LA on) are archived in
 ../mobihet/archive/l4-la-20261124/.
 
-Works in this repo (methods.mobihet_l4: DAGSNet, TabM, SAE, MLP, CNN-BiGRU, mixed adapters) and in the frozen FeatureBERT
-harness (no mobihet_l4 there: its L4 ran methods.mobihet_budget, which mobihet_l4 equals off TabM/SAE; the notebook
+Works in this repo (methods.mobihet_backbone: DAGSNet, TabM, SAE, MLP, CNN-BiGRU, mixed adapters) and in the frozen FeatureBERT
+harness (no mobihet_backbone there: its L4 ran methods.mobihet_budget, which mobihet_backbone equals off TabM/SAE; the notebook
 overlays ../mobihet's mobihet_budget.py with la_mode).
 """
 import torch
@@ -24,9 +24,9 @@ import torch
 from core import grouped, local
 
 try:
-    from methods.mobihet_l4 import Method as L4
+    from methods.mobihet_backbone import Method as BackboneMethod
 except ModuleNotFoundError:                                              # FeatureBERT harness (fl_veremi_bert 49b2d88)
-    from methods.mobihet_budget import Method as L4
+    from methods.mobihet_budget import Method as BackboneMethod
 
 ARMS = ("none", "a1", "a2", "a4")
 HP = {"none": ["ablation=none"], "a1": ["ablation=a1", "synth_step_floor=0"],          # added after MOBIHET_HP + seed
@@ -35,7 +35,7 @@ RAW_Q_BYTES = 16 * 16 * 4
 
 
 class Ablation:
-    """Mixin placed before an L4 class (also the mixed GroupL4)."""
+    """Mixin placed before an L4 class (also the mixed BackboneGroup)."""
 
     def __init__(self, env):
         hp = env.hp
@@ -71,7 +71,7 @@ class Ablation:
         z, new_b = grouped.TRAIN(ctx.P, ctx.B, ctx.x, cfg, mask=ctx.mask, train=True)
         shift = self._shift[:, None, None, :] if z.dim() == 4 else self._shift[:, None, :]
         loss = local.ce_loss(z + shift, ctx.y, ctx.mask)
-        if cfg.get("model") == "sae":                                    # as mobihet_l4: explicit zero gradient, decoder
+        if cfg.get("model") == "sae":                                    # as mobihet_backbone: explicit zero gradient, decoder
             loss = loss + grouped.sae_regularizer(ctx.P, ctx.x, None, ctx.mask, cfg)
         return loss, new_b
 
@@ -115,5 +115,5 @@ class Ablation:
                 "real_frac": 1.0, "synth_rows": 0, "bytes_up": 0.0, "bytes_down": 0}
 
 
-class Method(Ablation, L4):
+class Method(Ablation, BackboneMethod):
     pass

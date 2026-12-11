@@ -1,9 +1,9 @@
-"""MobiHet L4 on the mixed-model cases (owner 20/11/2026): one private model per vehicle, backbone from the frozen case
+"""MobiHet on the mixed-backbone cases: one private model per vehicle, backbone from the frozen case
 assignment (core.model_assignment), each the MixedAdapter of that backbone (core.mixed_backbones.config, the model the four
 prototype baselines of the mixed cases train). No parameter is aggregated.
 
-Every backbone group is an unchanged methods.mobihet_l4 instance over its own vehicles (GroupEnv: the rank's rows of those
-vehicles, the group's cfg/layout/schedule). What L4 shares through the server is a sum over vehicles (env.allreduce):
+Every backbone group is an unchanged methods.mobihet_backbone instance over its own vehicles (GroupEnv: the rank's rows of those
+vehicles, the group's cfg/layout/schedule). What MobiHet shares through the server is a sum over vehicles (env.allreduce):
 bootstrap copula/KM statistics, class-Q packets and their counts, loss/step/byte telemetry. Across groups these sums must
 cover every vehicle of the case, as in one network. Lockstep runs the groups as virtual ranks: each group runs in its own
 thread, one thread at a time in group order, and switches only at an allreduce; the last group adds the contributions in
@@ -11,12 +11,12 @@ group order, all-reduces the total across GPU ranks and writes it back into ever
 therefore come out the same in every group (checked), each group keeps its backbone's loss, synthetic rows, real-row
 selection and compact execution unchanged.
 
-Module globals that L4 swaps during a round (core.local.local_epoch wrappers of budget/sim/refine, core.local._round_steps
+Module globals that MobiHet swaps during a round (core.local.local_epoch wrappers of budget/sim/refine, core.local._round_steps
 step telemetry) are saved and restored per thread at every switch, so each group sees only its own wrappers and its own
 optimizer-step counts (per-backbone health gate). TorchDispatchModes of the calling thread (the FLOP counter of
-scripts/compute) are entered in every group thread, so its ops are counted; its dynamo/inductor config (thread-local:
-recompile_limit) is copied in. The one rank-only collective of L4 is its round-1 compile guard (a count
-over GPU ranks); GroupL4 marks it.
+compute/src) are entered in every group thread, so its ops are counted; its dynamo/inductor config (thread-local:
+recompile_limit) is copied in. The one rank-only collective of MobiHet is its round-1 compile guard (a count
+over GPU ranks); BackboneGroup marks it.
 """
 import contextlib
 from contextvars import copy_context
@@ -32,7 +32,7 @@ from core.data import Split
 from core.flat import Layout
 from core.mixed_backbones import config
 from torch.utils._python_dispatch import _get_current_dispatch_mode_stack
-from methods.mobihet_l4 import Method as L4
+from methods.mobihet_backbone import Method as BackboneMethod
 
 SWAPPED = ("local_epoch", "_round_steps")
 SHARED = ("cop_cdf", "cop_mass", "cop_mu", "cop_L", "km_p", "km_mu", "km_L", "mu", "L")
@@ -193,7 +193,7 @@ class GroupEnv(fl.Env):
         caller = sys._getframe(1)
         tag = f"{caller.f_code.co_filename.rsplit('/', 1)[-1]}:{caller.f_lineno}"
         if self.rank_only_next:
-            assert tag.startswith("mobihet_next.py") and t.numel() == 1, tag     # L4's round-1 compile guard
+            assert tag.startswith("mobihet_next.py") and t.numel() == 1, tag     # MobiHet's round-1 compile guard
             self.rank_only_next -= 1
             return self._reduce(t)
         if not self.step.active:                                         # evaluation: confusion matrices, ranks only
@@ -201,7 +201,7 @@ class GroupEnv(fl.Env):
         return self.step.sync(self.k, t, tag)
 
 
-class GroupL4(L4):
+class BackboneGroup(BackboneMethod):
     def round(self, r, lr):
         if r == 1:
             self.env.rank_only_next = 1
@@ -214,7 +214,7 @@ def group_hp(hp, model):
 
 
 class Method:
-    name = "mobihet_l4"
+    name = "mobihet"
     per_client = True
 
     def __init__(self, env, assignment, models):
@@ -230,7 +230,7 @@ class Method:
         env.train = env.test = None                                      # group copies hold every row now
         if env.dev.type == "cuda":
             torch.cuda.empty_cache()
-        self.groups = self.step.run([lambda e=e: GroupL4(e) for e in self.envs], env.dev)
+        self.groups = self.step.run([lambda e=e: BackboneGroup(e) for e in self.envs], env.dev)
         self._check_shared()
 
     def _check_shared(self):

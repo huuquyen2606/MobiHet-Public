@@ -26,7 +26,7 @@ import torch
 from core import fl, local, grouped, metrics
 from core.dagsnet import width
 from core.model_assignment import CASES, csv_bytes, load_assignment, sha256
-from methods.mobihet_mixed_l4 import Method
+from methods.mobihet_mixed import Method
 from scripts.mobihet_settings import MOBIHET_HP
 from scripts.run_fl import PROTOCOL
 
@@ -46,14 +46,14 @@ def source_hash():
     return h.hexdigest()
 
 
-def l4_hp(seed, overrides=()):
+def mobihet_hp(seed, overrides=()):
     def val(v):
         try:
             return json.loads(v)
         except json.JSONDecodeError:
             return v                                                     # bare string, e.g. arm=none
     hp = dict(PROTOCOL, rounds=50)
-    hp.update({k: val(v) for k, v in (s.split("=", 1) for s in MOBIHET_HP)})   # MobiHet = L4, la_mode=off
+    hp.update({k: val(v) for k, v in (s.split("=", 1) for s in MOBIHET_HP)})
     hp["seed"] = seed
     hp.update({k: val(v) for k, v in (s.split("=", 1) for s in overrides)})
     return hp
@@ -93,7 +93,7 @@ def main():
         per = {m: sum(mapping[c] == m for c in clients) for m in models}
         if min(per.values()) < 2:
             raise ValueError(f"probe needs >= 2 clients per backbone: {per}")
-    hp = l4_hp(args.seed, args.test_set)
+    hp = mobihet_hp(args.seed, args.test_set)
     env = fl.Env(width(1), hp, clients=clients, cache=args.cache)
     if clients is None:
         assert set(env.all_ids.tolist()) == set(mapping)
@@ -118,7 +118,7 @@ def main():
         if cuda_rng is not None: torch.cuda.set_rng_state(cuda_rng, env.dev)
         backend = "compiled"
     args.out.mkdir(parents=True, exist_ok=True)
-    config = dict(method="mobihet_l4", case=args.case, hp=hp, world=env.world, clients=env.all_ids.tolist(),
+    config = dict(method="mobihet", case=args.case, hp=hp, world=env.world, clients=env.all_ids.tolist(),
                   test_set=args.test_set, assignment_sha256=sha256(csv_bytes(args.case)),
                   source_sha256=source_hash(), backend=backend, payload_bytes=method.payload_bytes(),
                   groups={e.model: dict(cfg=e.cfg, hp=e.hp, stored_parameters=e.lay.P, buffers=e.lay.B,
@@ -211,7 +211,7 @@ def main():
         worst = max(worst, time.monotonic()-t)
     if last > saved: save(last)
     if env.rank == 0:
-        atomic_json(args.out/"RUN_STATUS.json", dict(method="mobihet_l4", case=args.case, seed=args.seed, last_round=last,
+        atomic_json(args.out/"RUN_STATUS.json", dict(method="mobihet", case=args.case, seed=args.seed, last_round=last,
                     target_round=50, complete=last == 50, config_sha256=config_hash))
     if env.world > 1: torch.distributed.destroy_process_group()
 

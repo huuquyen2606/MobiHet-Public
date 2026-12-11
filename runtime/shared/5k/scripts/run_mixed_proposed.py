@@ -17,8 +17,8 @@ def main():
     arm = argv[i + 1]
     assert arm in GEN_HP, arm
     del argv[i:i + 2]
-    l4_hp = R.l4_hp
-    R.l4_hp = lambda seed, overrides=(): l4_hp(seed, [*GEN_HP[arm], *overrides])
+    mobihet_hp = R.mobihet_hp
+    R.mobihet_hp = lambda seed, overrides=(): mobihet_hp(seed, [*GEN_HP[arm], *overrides])
     R.Method = Method
     sys.argv = [str(ROOT / "scripts/run_mixed_mobihet.py"), *argv]
     R.main()

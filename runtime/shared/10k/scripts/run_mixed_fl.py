@@ -21,7 +21,7 @@ from methods.mixed import METHODS as BASELINE_METHODS, Method as Baseline
 from scripts.mixed_10k_communication import communication, support_counts
 
 
-L4_HP = [
+MOBIHET_BASE_HP = [
     "arm=none", "group_rows=4096", "synth=copula", "synth_rows=64", "q_codec=mean_fp16", "kd_weight=fixed",
     "diagnostic_ids=[506,0,1571,929,3303,2048,4752,4269,504,1,1587,935,3304,2043,4754,4266,512,29,1566,904,3306,2052,4757,4267,"
     "1547,885,3318,2357,4748,4265,1548,886,4747,4279]",
@@ -32,7 +32,7 @@ L4_HP = [
     "synth_tier_min=[4096,16384]", "synth_late_from=25", "cop_kmeans_lite=0", "km_bytes=false", "km2=true", "cop_kmeans=6",
     "cop_bins=64", "km2_frac=0.25", "km2_tau=16", "km2_bits=6", "synth_tier_rows=[[64,64],[16,16],[16,16]]",
     "real_tier_rows=[64,37,37]", "real_select=top", "compact=true"]
-MOBIHET_HP = [*L4_HP, "la_mode=off"]   # MobiHet = L4 without logit adjustment (owner 24/11, as ../experiment)
+MOBIHET_HP = [*MOBIHET_BASE_HP, "la_mode=off"]
 
 
 def atomic_json(path, value):
