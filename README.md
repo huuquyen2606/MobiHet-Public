@@ -21,7 +21,7 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 
 ## Experimental protocol
 
-The study evaluates six single-backbone scenarios and three mixed-backbone scenarios at both client scales. FeatureBERT is a single-backbone scenario. In mixed scenarios, FeatureBERT uses the shared mixed-backbone runtime and the method's configured adapter. The standard federated schedule uses 50 rounds, one local epoch per round, and seeds 41, 42, and 43. CANPerFL uses a FedAvg model trained for 50 rounds, followed by 10 fine-tuning rounds. Global models are evaluated on the full test set. Personalized model results pool the confusion matrices from each client's held-out partition.
+The study evaluates six single-backbone scenarios and three mixed-backbone scenarios at both client scales. The standard federated schedule uses 50 rounds, one local epoch per round, and seeds 41, 42, and 43. CANPerFL uses a FedAvg model trained for 50 rounds, followed by 10 fine-tuning rounds. Global models are evaluated on the full test set. Personalized model results pool the confusion matrices from each client's held-out partition.
 
 ## Running the code
 
@@ -53,7 +53,7 @@ torchrun --standalone --nproc-per-node=2 runtime/scenarios/5k/mlp/run.py baselin
 torchrun --standalone --nproc-per-node=2 runtime/scenarios/5k/mlp/run.py ablation --arm g0 --seed 42 --out outputs/g0 --compile
 ```
 
-Run `python runtime/scenarios/5k/bert/run.py proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
+Run `python runtime/scenarios/5k/mlp/run.py proposed --help` to inspect the options for a specific configuration and component. For a short installation check with processed data, run the baseline example with `python` in place of `torchrun --standalone --nproc-per-node=2`, omit `--compile`, and append `--clients 0,1 --rounds 1`.
 
 A successful smoke run writes one round to `outputs/fedavg/rounds.jsonl`. Full runs write round-level metrics to their output directories.
 
