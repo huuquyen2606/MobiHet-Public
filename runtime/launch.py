@@ -49,6 +49,8 @@ def main(component, *, configuration=None, argv=None):
     flags = ["--out", str(args.out.resolve())]
     backbone = "cnn-bigru-attention" if args.scenario == "cnn-bigru" else args.scenario
     mixed = backbone.startswith("mixed-")
+    if backbone == "bert":
+        featurebert_runtime = ROOT.parent / "experiments" / args.scale / "bert" / "runtime"
 
     if component == "baseline":
         method = args.method
@@ -86,7 +88,7 @@ def main(component, *, configuration=None, argv=None):
     else:
         method = "mobihet_gen" if component == "proposed" else "mobihet_dtabl"
         if backbone == "bert":
-            cwd /= "featurebert"
+            cwd = featurebert_runtime
             runner = "run_featurebert"
         sys.path.insert(0, str(cwd))
         if backbone == "bert":
@@ -104,7 +106,7 @@ def main(component, *, configuration=None, argv=None):
         flags += ["--case", backbone.removeprefix("mixed-"), "--seed", str(args.seed)]
     elif runner != "run_central_backbones":
         if backbone == "bert" and component == "baseline":
-            cwd /= "featurebert"
+            cwd = featurebert_runtime
         elif backbone != "bert":
             flags += ["--backbone", backbone]
         options += ["--set", *hp]

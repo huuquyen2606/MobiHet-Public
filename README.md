@@ -16,8 +16,8 @@ Artur Hermann, Jan-Niklas Remmers, Dennis Eisermann, Benjamin Erb, and Frank Kar
 | `proposed/` | MobiHet experiment entry point |
 | `baseline/` | Federated and centralized baseline entry point |
 | `ablation/` | G0 removes generated data, NB removes row budgeting, and NC removes compression |
-| `experiments/` | 18 run configurations, with fixed backbone assignments in the six mixed scenarios |
-| `runtime/` | Training code and model implementations, with one FeatureBERT package per scale |
+| `experiments/` | 18 scenario directories containing run configurations and any scenario-specific inputs or code |
+| `runtime/` | Training code and model implementations shared across scenarios |
 
 ## Experimental protocol
 
