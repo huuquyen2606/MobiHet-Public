@@ -1,4 +1,4 @@
-"""MobiHet with a cheaper synthetic-row generator (screening 30/11/2026, ../mobihet/docs/research/screening-gen.md).
+"""MobiHet with a cheaper synthetic-row generator.
 
 MobiHet's generator (_km_synth: class -> KM cluster -> z = mu + L eps -> inverse marginal CDF) depends on no vehicle: every
 vehicle draws i.i.d. rows of the same global mixture. MobiHet draws them fresh on every grouped step at the round's widest
@@ -9,16 +9,16 @@ dose (64) and compact then cuts each group to its own widest dose. Every knob at
               8-row rotation); the other slots stay zero (masked out of BN and loss as before). Same distribution and
               label pattern as MobiHet; MobiHet draws every padded/inactive vehicle at the round's widest dose.
       pool  : one shared pool of 16 * gen_pool rows (gen_pool per class) drawn with a rank-independent generator, so every
-              vehicle holds the same pool (owner 30/11: counted as if each vehicle drew it, K x pool rows). A step takes
+              vehicle holds the same pool (counted as if each vehicle drew it, K x pool rows). A step takes
               uniform random pool rows of each synthetic label (with replacement, compact width only).
   gen_pool    int (64)  pool rows per class.
   gen_refresh int (0)   pool mode: redraw the pool every gen_refresh rounds (0 = drawn once, before round 1's training).
-  gen_label "balanced" (MobiHet) | "hard" | "absent"   (one class-targeting technique per arm, owner 30/11)
+  gen_label "balanced" (MobiHet) | "hard" | "absent"   (one class-targeting technique per arm)
       hard  : H1. From round 2 each synthetic row's label is drawn from w = 0.5 / 16 + 0.5 * d / sum(d), d_c = 1 - Q[c, c]
               (the federation's own class confidence, identical on every vehicle). Round 1 (no Q) stays balanced.
       absent: H2. Per vehicle, w = 0.5 / 16 + 0.5 * [n_kc = 0] / #absent (its own counts, nothing sent); a vehicle with
               every class keeps balanced labels. Every round.
-  gen_row "full" (MobiHet) | "tri" | "lr" | "diag"   cost of one drawn row (screening 01/12/2026, one technique per arm)
+  gen_row "full" (MobiHet) | "tri" | "lr" | "diag"   cost of one drawn row (one technique per arm)
       tri : z = mu + L eps over the 28 lower 11 x 11 blocks of L only (77 = 7 x 11); same eps stream, same distribution,
             only the summation order differs. ~0.57 of the dense 77 x 77 product.
       lr  : z = mu + A eps_r + d * eps, A = top-gen_rank eigenvectors of S = L L^T scaled by sqrt(eigenvalue),
@@ -28,7 +28,7 @@ dose (64) and compact then cuts each group to its own widest dose. Every knob at
   gen_rank int (8)  lr rank.
   gen_reuse int (1)   demand mode: a vehicle keeps the rows drawn for it and trains on them again in later rounds (same
             step, same positions, same labels); fresh rows every gen_reuse rounds (1 = MobiHet: fresh every round).
-  gen_reuse_tau float (0)  threshold refresh (owner 01/12): from the round after a draw, a vehicle draws fresh rows when its
+  gen_reuse_tau float (0)  threshold refresh: from the round after a draw, a vehicle draws fresh rows when its
             mean synthetic loss on the kept rows falls below tau x its synthetic loss in the round they were drawn
             (it has fit them), or when they reach gen_reuse rounds of age (cap). Signal = the loss already computed.
             Kept rows live on the training GPU (not in the resume state: a resumed session draws fresh rows).

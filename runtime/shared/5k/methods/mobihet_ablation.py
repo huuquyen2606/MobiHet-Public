@@ -1,4 +1,4 @@
-"""MobiHet ablations (owner 24/11/2026, docs/research/mobihet-ablation.md). Each arm starts from full MobiHet = L4 without
+"""MobiHet ablations. Each arm starts from full MobiHet = L4 without
 logit adjustment (hp la_mode=off, scripts/mobihet_settings.py MOBIHET_HP); hp `ablation`:
 
   none  MobiHet unchanged (control: must reproduce the MobiHet run of the same seed).
@@ -12,12 +12,11 @@ logit adjustment (hp la_mode=off, scripts/mobihet_settings.py MOBIHET_HP); hp `a
         server's Q is not cast either; rows are renormalised as both L4 decoders do. Count-weighted aggregation, KD
         schedule and bootstrap codec unchanged.
 
-The former a3 (w/o logit adjustment) is MobiHet itself since 24/11. The L4-based ablations (LA on) are archived in
-../mobihet/archive/l4-la-20261124/.
+The former a3 (w/o logit adjustment) is MobiHet itself. The L4-based ablations (LA on) are not part of this release.
 
 Works in this repo (methods.mobihet_backbone: DAGSNet, TabM, SAE, MLP, CNN-BiGRU, mixed adapters) and in the frozen FeatureBERT
 harness (no mobihet_backbone there: its L4 ran methods.mobihet_budget, which mobihet_backbone equals off TabM/SAE; the notebook
-overlays ../mobihet's mobihet_budget.py with la_mode).
+overlays mobihet_budget.py with la_mode).
 """
 import torch
 

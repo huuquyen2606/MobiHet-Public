@@ -1,7 +1,7 @@
 """Client-compute screen on CBB (B20): cheaper synthetic gradient path or fewer late synthetic rows.
 
 Every knob off delegates to the frozen CBB stream loss (mobihet_refine defaults). Exchange, bytes, Q and the real-row
-pass are unchanged; only how the vehicle spends FLOPs on its own synthetic rows changes. Design: docs/research/screening-compute-b20.md.
+pass are unchanged; only how the vehicle spends FLOPs on its own synthetic rows changes.
 
   synth_grad  "full" (CBB) | "head" | "mix16"
       head : real rows forward+backward through the whole model (BN batch statistics and BN buffer update from the
@@ -12,12 +12,12 @@ pass are unchanged; only how the vehicle spends FLOPs on its own synthetic rows 
              CBB (shared BN batch); the other 48 take the head-only path. ~4,6 x F.
   synth_rows_late int (0 = off), synth_late_from int: synthetic rows per step = synth_rows_late once round > late_from
       (balanced labels, same loss weight: mean over rows). SD in the design; ~5,3 x F at r50 with 32 from r26.
-  synth_tier_min list[int] ([] = off), synth_tier_rows list[[early, late]] (B21, docs/research/screening-dose-b21.md):
+  synth_tier_min list[int] ([] = off), synth_tier_rows list[[early, late]] (B21):
       vehicles split into len(synth_tier_min) + 1 tiers by their own train-row count (ascending thresholds, n >= threshold
       -> next tier); tier t trains on synth_tier_rows[t][0] synthetic rows per step, [1] once round > synth_late_from.
       The step generates the largest row count of the round; a vehicle with fewer rows masks the rest out of its BN batch
       and of its synthetic mean (its first rows stay class-balanced), so the masked rows cost nothing on a real vehicle.
-      A tier value of 8 (rebuild 16/11): the vehicle keeps rows 0-7 on even steps and 8-15 on odd steps (every class
+      A tier value of 8: the vehicle keeps rows 0-7 on even steps and 8-15 on odd steps (every class
       once per two steps).
 
 A vehicle with no real row in a step (step floor, padding) normalises its masked real pass with all row slots, so the

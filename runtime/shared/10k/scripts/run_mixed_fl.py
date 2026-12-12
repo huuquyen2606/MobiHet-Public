@@ -247,7 +247,7 @@ def main():
         local.begin_round()
         info = method.round(r, lr)
         info.update(local.finish_round(env))
-        # Owner 28/11: the eager FLOP count (total_compute.py count) exempts only the AMP skip-fraction rule;
+        # The eager FLOP count (total_compute.py count) exempts only the AMP skip-fraction rule;
         # skipped steps still run forward/backward. Finite loss and applied steps stay enforced.
         count_mode = os.environ.get("TOTAL_COMPUTE_COUNT") == "1"
         unhealthy = [m for m in models if not (

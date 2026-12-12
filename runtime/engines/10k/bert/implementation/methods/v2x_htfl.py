@@ -14,7 +14,7 @@ on every uploaded P_k^c with the adaptive-margin contrastive loss Eq. (16) and m
 Inference: the client's own model with its ETF classifier ("client", headline); nearest global prototype by cosine
 ("client_proto", reported).
 
-Deviations (owner 30/10: drop the generative part): §IV-D/E (feature transformer F_T, MK-MMD to StyleGAN-XL's latent
+Deviations (the generative part is dropped): §IV-D/E (feature transformer F_T, MK-MMD to StyleGAN-XL's latent
 space, synthetic images) need a pretrained image generator, which tabular VeReMi does not have; L_s is therefore the
 cosine distance between the client's projected feature and the global prototype of its label, 1 − η(p_k(f_k(x)), P̂^y),
 instead of the loss on generated images. Eq. (16) is printed with e^{−η} although η is a cosine *similarity* (FedTGP's

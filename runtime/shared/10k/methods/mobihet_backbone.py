@@ -6,7 +6,7 @@
   sae   FL objective "ce" leaves the decoder unused; core.grouped.sae_regularizer adds its explicit zero gradient, as the
         SAE baselines do.
 
-dagsnet / mlp / cnn-bigru-attention: unchanged mobihet_budget (DAGSNet path bit-exact with ../mobihet).
+dagsnet / mlp / cnn-bigru-attention: unchanged mobihet_budget (DAGSNet path unchanged).
 """
 import torch
 import torch.nn.functional as F

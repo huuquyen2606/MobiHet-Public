@@ -6,14 +6,14 @@ group of channels, importance = L1 norm of every parameter slice the channel tou
 GroupNormImportance with p = 1, which the paper uses), the lowest 70 % of each group removed (70 % = the paper's best
 sparsity) and the pruned parameters physically dropped (DepGraph), so the model trained and exchanged is a narrower
 FeatureBERT whose initial weights are the kept slices of θ⁰.
-FeatureBERT dependency groups (owner 13/11): (1) the residual width d, shared by the token embedding (scale, identity, cls),
+FeatureBERT dependency groups: (1) the residual width d, shared by the token embedding (scale, identity, cls),
 every layer's in_proj input columns, out_proj / linear2 output rows, both LayerNorms and the head input; (2) per layer, the
 FFN width (linear1 rows, linear2 columns); (3) per layer and head, the head dimension (the q, k and v rows of one index
 inside a head + the out_proj column of v; q and k must keep the same indices for the dot product, v shares them so the layer
 stays an nn.TransformerEncoderLayer). Keep C − int(0.7 C): d 64 → 20, FFN 128 → 39, head dim 16 → 5 (4 heads kept, inner
 4 × 5 = 20 = d).
 Deviations: FeatureBERT instead of the paper's CNN feature extractor + classifier; uniform 70 % per group (paper: a global
-rate); FedAvg sample-weighted, the protocol rule (owner 29/10; paper's footnote: plain averaging).
+rate); FedAvg sample-weighted, the protocol rule (paper's footnote: plain averaging).
 """
 import torch
 

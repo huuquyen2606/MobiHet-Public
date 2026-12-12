@@ -1,4 +1,4 @@
-"""MobiHet — owner's method (v1 arm fd_dml_m4b_gpool_q3_frz_gkd_la_kdpx_zl, history/v1/docs/methods/full-drift/design.md).
+"""MobiHet — the proposed method.
 
 Every vehicle keeps a PRIVATE model that never leaves it (any architecture in principle; DAGSNet here) and trains a shared
 PROXY that is the only thing exchanged, as a 3-bit stochastic-rounded delta + LZMA2 (q3_zl). Per local step on real rows
@@ -19,7 +19,7 @@ means, Cholesky factors and the global prior. Deviations from the original: shar
 1e-3 → 1e-5; original wd 0, batch 512), Gaussian rows per step = batch / 2 (original 256 per 512 real rows, same ratio),
 LZMA2 byte count measured on a fixed sample of clients per rank (lossless stage only changes bytes, not training).
 
-Arms (hp "arm"; docs/research/improvement-plan.md, owner 30/10: remove proxy training on the vehicle):
+Arms (hp "arm"; no proxy training on the vehicle):
   dml    the v1 arm above (control S0): private + proxy trained together every step.
   srv    (A) only the private trains. After its epoch each vehicle scores a shared transfer set X_s (M Gaussian rows drawn
          from the pooled moments with a per-round seed, so X_s is never sent) and uploads its private's class
@@ -30,7 +30,7 @@ Arms (hp "arm"; docs/research/improvement-plan.md, owner 30/10: remove proxy tra
          private on X_s on the vehicle (M / 256 steps, BN frozen), and the Q3 delta is uploaded as in dml.
   none   (C) no proxy. Vehicles upload per-class mean private probabilities on their real rows (16 x 16 + counts, as
          FedDistill, Jeong et al. 2018); private KD targets are the pooled class rows Q[y] (real and Gaussian rows).
-Synthetic rows (hp "synth", private-only arms; docs/research/screening-r10.md, owner 30/10): a = batch / 2 rows per step,
+Synthetic rows (hp "synth", private-only arms): a = batch / 2 rows per step,
   gauss   pooled class Gaussian (default, as above), balanced labels
   off     no synthetic rows (KD on real rows only)
   oracle  real train rows of other vehicles (this rank's pool) with balanced labels: upper bound, not deployable
@@ -105,7 +105,7 @@ class Method:
         self.version = 0
         self.aux = env.hp.get("synth_rows", env.hp["batch"] // 2)
         assert isinstance(self.aux, int) and self.aux > 0, self.aux
-        self.weighted = env.hp.get("agg", "weighted") == "weighted"      # owner 29/10: n_k weights (original: 1/K)
+        self.weighted = env.hp.get("agg", "weighted") == "weighted"      # n_k weights (original: 1/K)
         self.gen_q = torch.Generator(device=dev).manual_seed(env.hp["seed"] * 7 + env.rank)
         self.gen_g = torch.Generator(device=dev).manual_seed(env.hp["seed"] * 11 + env.rank)
         self.arm = env.hp.get("arm", "dml")

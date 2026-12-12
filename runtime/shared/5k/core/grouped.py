@@ -80,7 +80,7 @@ def _cbr(c, name, x, k):
 
 
 # Max-pool padding: every pooled tensor is a ReLU output (>= 0), so padding with 0 equals PyTorch's -inf padding exactly,
-# and avoids the -inf the compiled backward turned into non-finite gradients (29/10, LESSONS).
+# and avoids the -inf the compiled backward turned into non-finite gradients.
 def _pool3(x):                                                        # MaxPool1d(3, 1, 1) on L
     xp = F.pad(x, (0, 0, 1, 1))
     L = x.shape[2]

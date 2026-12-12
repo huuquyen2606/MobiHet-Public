@@ -7,7 +7,7 @@ server averages over the clients holding class j, ĉ^G_j = mean_i n_ij·ĉ^L_ij 
 Client loss (Eq. 5, 11): CE + λ·ρ(f(x), μ·c̃^G_y), c̃^G = ĉ^G scattered back into d dims (zeros off the mask), ρ = MSE per
 sample as FedProto's code, λ = 1 (paper, following FedProto). Local prototypes from an eval-mode pass after training
 (the authors' code base, PFLlib). Inference: nearest dense local prototype c̄^L_ij of the client over the classes it holds
-("client_proto", Eq. 12; before 30/10 this used μ·c̃^G, which is zero off the mask) and the classifier head ("client").
+("client_proto", Eq. 12) and the classifier head ("client").
 Choices: s = ceil(d / 10) (paper default s = 50 of d = 500, 90 % compression); masks = blocks of a seeded permutation,
 cyclically (16·s > d forces overlaps). μ = 1.5e-4, the published CIFAR-10 value and official README run command; fixed
 before the VeReMi rerun, not tuned on its test. Transferring this constant to VeReMi is a documented deviation. The old

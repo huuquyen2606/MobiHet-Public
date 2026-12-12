@@ -1,7 +1,6 @@
 """Table-2 CNN-BiGRU-Attention adapted to 77 features and 16 classes.
 
-Uses native PyTorch GRU as approved by the owner. See
-papers/mnkash-2026-cnn-bigru/rebuild.md for the paper discrepancies.
+Uses native PyTorch GRU.
 """
 import torch
 from torch import nn

@@ -1,9 +1,9 @@
-"""MobiHet DT ablations (owner 02/12/2026; ../mobihet docs/research/screening-gen.md). MobiHet DT = MOBIHET_HP + the GEN arm DT
+"""MobiHet DT ablations. MobiHet DT = MOBIHET_HP + the GEN arm DT
 (methods/mobihet_gen.py: demand rows, triangular L eps). Each arm removes one group of components from MobiHet DT; hp `dtabl`:
 
   none  MobiHet DT unchanged (control: methods.mobihet_gen with HP["DT"], bit-exact).
   nb    w/o row budget (K5 + K6): every vehicle 64 real + 64 synthetic rows per step in every tier and phase (hp only:
-        real_tier_rows [64, 64, 64], synth_tier_rows [[64, 64]] * 3); the synthetic step floor 16 is kept (owner 02/12).
+        real_tier_rows [64, 64, 64], synth_tier_rows [[64, 64]] * 3); the synthetic step floor 16 is kept.
         With 64 real rows per step every real row trains each round, so the CE-ranked selection has nothing to drop.
   nc    w/o compression (K3 + K8): bootstrap and class-Q packets in fp32, no quantisation and no entropy coder. The estimation
         protocol is unchanged (64 bins, K = 6, km2_frac/km2_tau, Lloyd passes): only the codec goes. Copula CDF fp32 (no uint16

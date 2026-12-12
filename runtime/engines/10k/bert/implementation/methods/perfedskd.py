@@ -5,7 +5,7 @@ Round t: the server selects S = {m : a_m < A}, A = mean_m a_m (Alg. 1 lines 4-6;
 restart from the global ω^t, the others continue from ω_m (Alg. 2 lines 4-7). Every device trains E epochs on
     φ_m = CE(ω_m) + λ·KL(x(V_m) ‖ x(ω_m))          (Eq. 2; no teacher in round 1)
 then saves V_m ← ω_m and reports its accuracy a_m; the server averages the selected devices' models,
-ω^{t+1} = Σ_{m∈S} (n_m / n_S) ω_m (Alg. 1 line 11 averages uniformly over S; sample weights = protocol rule, owner 29/10). Evaluation: the personalised models.
+ω^{t+1} = Σ_{m∈S} (n_m / n_S) ω_m (Alg. 1 line 11 averages uniformly over S; sample weights = protocol rule). Evaluation: the personalised models.
 Choices the paper leaves open: λ = 1 and L = KL at temperature 1 (λ and L are not given numerically); a_m = accuracy of
 ω_m on the device's own training rows (eval mode) — the paper's "local model accuracy", test rows are never used;
 no server pre-training on a "predefined dataset" (none exists here; θ⁰ is the shared random init).

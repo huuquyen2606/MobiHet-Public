@@ -1,4 +1,4 @@
-"""Five centralized VeReMi backbones. See docs/research/central-backbones.md."""
+"""Five centralized VeReMi backbones."""
 import torch
 from torch import nn
 from torch.nn import functional as F

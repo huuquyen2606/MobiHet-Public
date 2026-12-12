@@ -15,7 +15,7 @@ def config():
 
 
 def fl_config():
-    """Owner 15/11: CE-only FL variant; full pre-classifier representation."""
+    """CE-only FL variant; full pre-classifier representation."""
     return dict(config(), objective="ce", code_dim=16, head_hidden=93,
                 classification_weight=1.0, reconstruction_weight=0.0, sparsity_weight=0.0)
 

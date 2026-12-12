@@ -1,7 +1,7 @@
 """Receiver ("ego") state from the receiver's own trajectory in `normal`, and its lifetime.
 
 In the raw VeReMi NextGen logs, attack rows of six classes carry a wrong `receiver.pos`, and most Sybil rows are logged
-after the receiver has left the simulation (evidence: docs/research/evidence/rcv-pos-consistency-*.json). A real receiver
+after the receiver has left the simulation. A real receiver
 always knows its own state, so features use the state rebuilt here: the receiver's own broadcasts and receptions in
 `normal` (mobility is identical in every world), nearest point in time, dead-reckoned with its speed and heading.
 """

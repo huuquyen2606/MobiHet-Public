@@ -2,7 +2,7 @@
 
 Each device trains a personalised model w_s and a unified proxy w_r on its data with mutual distillation:
     L_s = ℓ(y, y_s) + ℓ_d,   L_r = ℓ(y, y_r) + ℓ_d,   ℓ_d = ℓ(y_s, y_r) / (ℓ_s + ℓ_r)        (Eq. 18-19, adaptive weight)
-Only w_r is uploaded; server w̄_r = Σ_k (n_k/n) w_r^k — deviation (owner 29/10, protocol rule): Alg. 1 averages uniformly
+Only w_r is uploaded; server w̄_r = Σ_k (n_k/n) w_r^k — deviation (protocol rule): Alg. 1 averages uniformly
 (1/K); evaluation uses the personalised model.
 For 16-class IDS ℓ = cross-entropy and ℓ(y_s, y_r) = KL between the two softmaxes, each model distilling from the other's
 detached prediction (deep mutual learning; NILM's regression used MSE). The adaptive denominator is detached.

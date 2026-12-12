@@ -1,4 +1,4 @@
-"""MobiHet — owner's method (repo ../mobihet, arm fd_dml_m4b_gpool_q3_frz_gkd_la_kdpx_zl, docs/methods/full-drift/design.md).
+"""MobiHet — the proposed method.
 
 Every vehicle keeps a PRIVATE model that never leaves it (any architecture in principle; DAGSNet here) and trains a shared
 PROXY that is the only thing exchanged, as a 3-bit stochastic-rounded delta + LZMA2 (q3_zl). Per local step on real rows
@@ -100,7 +100,7 @@ class Method:
         self.exact = self.g_p.clone()                               # server's exact proxy (error feedback)
         self.version = 0
         self.aux = env.hp["batch"] // 2
-        self.weighted = env.hp.get("agg", "weighted") == "weighted"      # owner 29/10: n_k weights (original: 1/K)
+        self.weighted = env.hp.get("agg", "weighted") == "weighted"      # n_k weights (original: 1/K)
         self.gen_q = torch.Generator(device=dev).manual_seed(env.hp["seed"] * 7 + env.rank)
         self.gen_g = torch.Generator(device=dev).manual_seed(env.hp["seed"] * 11 + env.rank)
         self._bootstrap()

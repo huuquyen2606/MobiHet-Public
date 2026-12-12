@@ -1,7 +1,7 @@
 """AFPHA — Adaptive Federated Proximal Hierarchical Averaging, Khan et al., Sci. Rep. 2025 (papers/afpha_edl_cmso.pdf).
 
 The paper names the parts (FedAvg + FedProx + hierarchical FL over device clusters, "adaptive") without equations; this is
-the earlier rebuild's specification "Proposal A" (owner-approved 06/09/2026) with the owner's v4 cluster choice (29/10):
+the specification with the v4 cluster choice:
   clusters   = scenario × run of the vehicle (8 natural groups — same simulation area, RSU-like), fixed
   local      = CE + (μ_i,t / 2)‖w − w_t‖² on learnable parameters (FedProx), gradient + μ_i,t (w − w_t)
   aggregate  = w_g = Σ_{i∈g} (n_i/N_g) w_i, then w = Σ_g (N_g/N) w_g (= sample-weighted FedAvg algebraically); BN buffers alike
@@ -65,7 +65,7 @@ class Method(fedavg.Method):
         N = Ng.sum()
         self.p = ((Ng[live, None] / N) * wg_p).sum(0).float()                      # global over clusters
         self.b = ((Ng[live, None] / N) * wg_b).sum(0).float()
-        # chunked: a (K, P) fp32 temporary is 4 GB per rank at W = 1 (Kaggle OOM 29/10)
+        # chunked: a (K, P) fp32 temporary is 4 GB per rank at W = 1 (out of host memory otherwise)
         d = torch.cat([(t.float() - self.p[None]).norm(dim=1) for t in self.trained.split(256)])
         dbar = env.allreduce((env.n * d).sum()) / env.allreduce(env.n.sum().clone())
         self.mu = 0.01 * (1 + d / (d + dbar + 1e-12))

@@ -104,7 +104,7 @@ def local_epoch(lay, flat, bufs, data, clients, cfg, hp, lr, gen, loss_fn=None, 
     ctx.clients = clients_p
     # One autograd leaf per parameter tensor, sharing storage with flat_p (the optimizer updates flat_p in place, the
     # leaves see it). Leaves that are views of one (G, P) tensor would make every SliceBackward allocate and add a full
-    # (G, P) zero tensor: 85 % of step time at G = 32 (profiled 29/10).
+    # (G, P) zero tensor: 85 % of step time at G = 32 (profiled).
     P, Bn = lay.P, lay.B
     leaves = [{k: v.detach().requires_grad_(True) for k, v in lay.params(flat_p[:, m * P:(m + 1) * P]).items()}
               for m in range(models)]
@@ -113,7 +113,7 @@ def local_epoch(lay, flat, bufs, data, clients, cfg, hp, lr, gen, loss_fn=None, 
     for s in range(steps):
         sl = slice(s * b, (s + 1) * b)
         # contiguous: a slice of the (G, steps*b) schedule has a group-dependent stride, and a stride change is a
-        # recompile of the static-shape graph (8 recompiles -> silent eager fallback, Kaggle probe 29/10)
+        # recompile of the static-shape graph (8 recompiles -> silent eager fallback)
         rows, mask = pos[:, sl].contiguous(), valid[:, sl].contiguous()
         active = mask.any(1)
         ctx.P, ctx.B, ctx.flat = (leaves[0], bviews[0], flat_p) if one else (leaves, bviews, flat_p)

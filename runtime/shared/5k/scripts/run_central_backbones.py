@@ -96,7 +96,7 @@ def main():
     if a.resume != bool(epochs):
         raise RuntimeError("resume requires committed epochs; fresh run requires empty history")
     config = out/"config.json"
-    # rank 0 checks then writes; the others check only after the barrier (20/11: rank 1 read a half-written file)
+    # rank 0 checks then writes; the others check only after the barrier (avoids reading a half-written file)
     if rank == 0 and config.exists() and json.loads(config.read_text()) != cfg:
         raise RuntimeError("config/source/data mismatch")
     if rank == 0:

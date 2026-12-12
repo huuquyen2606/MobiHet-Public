@@ -1,4 +1,4 @@
-"""Fixed row budget on Lite2 (rebuild 17/11/2026, docs/research/screening-budget.md); every knob off = mobihet_lite bit-exact.
+"""Fixed row budget on Lite2; every knob off = mobihet_lite bit-exact.
 
 A vehicle's step keeps its count and its 64-row slot; part of the slot's real rows is not trained on that round, so the
 synthetic rows replace real-row work instead of adding to it (client FLOPs ~ rows through the model).
@@ -10,7 +10,7 @@ synthetic rows replace real-row work instead of adding to it (client FLOPs ~ row
       a class with no trained row that round sends zeros, which only scales the pooled row before its normalisation).
   synth_off  bool (false)  reference: no synthetic row is trained on (bootstrap still runs; use synth_step_floor=0).
   q_real     bool (false)  reference: + KL(Q_prev[y] || softmax(z)) on the trained real rows (class-Q distillation without inputs).
-  real_select "random" (FB) | "top" | "prop"  (FB-L 18/11/2026, docs/research/screening-fbl.md): which real rows of the step's
+  real_select "random" (FB) | "top" | "prop"  (FB-L): which real rows of the step's
       slot a capped vehicle trains on. Every real row keeps its CE from the last round it was trained in (never trained: +inf,
       so a row is first in line until trained once). top: the real_k rows with the highest stored CE; prop: sampled without
       replacement with probability ~ stored CE (Gumbel-top-k, own generator so core.local's permutation stream is the FB one).
@@ -19,14 +19,14 @@ synthetic rows replace real-row work instead of adding to it (client FLOPs ~ row
   real_select_q int (0)  > 0: the first real_select_q rows of the slot stay FB's random subset and are the only rows that
       feed the class-Q packet; the remaining real_k - real_select_q are chosen by real_select from the rest (CE only).
 
-  compact    bool (false)  (18/11/2026, docs/research/compute-harness.md) execute only the rows the step needs: a group's
+  compact    bool (false)  execute only the rows the step needs: a group's
       grouped step carries the widest real budget and the widest synthetic dose of its own vehicles instead of the full slot
       plus the round's widest dose, and a step past every vehicle's real rows (synthetic floor) carries no real slot. The
       rows dropped were masked out of BN, loss and Q, so the step computes the same function on fewer rows (FB-L: the chosen
       rows are moved to the front first). Synthetic rows are generated as before and then cut, so they are the same rows;
       only dropout draws change with the shape. Executed client compute ~1,00 x FedAvg instead of ~2,07 x (N4).
 
-  la_mode    "full" | "off" | "absent" | "mask"  (24/11/2026, docs/research/screening-la.md) logit adjustment on the real-row
+  la_mode    "full" | "off" | "absent" | "mask"  logit adjustment on the real-row
       CE (and the stored CE that ranks rows): full = L4's log pi_local - log pi_global; off = no shift (ablation A3);
       absent = shift 0 on the classes the vehicle has (n_kc > 0), L4's shift on the ones it lacks; mask = shift 0 on the
       classes it has, -1e4 on the ones it lacks (restricted softmax: real rows never push an absent class down).

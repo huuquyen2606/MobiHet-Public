@@ -1,4 +1,4 @@
-"""Run one FL method under the shared protocol (docs/research/protocol.md).
+"""Run one FL method under the shared protocol.
 
     torchrun --nproc_per_node=2 scripts/run_fl.py --method fedavg --out runs/fedavg            # Kaggle 2xT4
     python scripts/run_fl.py --method fedavg --subset 400 --rounds 3 --out runs/smoke             # local probe

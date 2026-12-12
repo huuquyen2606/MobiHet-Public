@@ -1,4 +1,4 @@
-"""Lite bootstrap v2 on T3 (rebuild 16/11/2026, docs/research/screening-lite2.md); km2 off = mobihet_compute bit-exact.
+"""Lite bootstrap v2 on T3; km2 off = mobihet_compute bit-exact.
 
   cop_bins   int (256)     bins of the per-class marginal tables on [-4, 4] (histogram uplink, CDF downlink); != 256 needs km2.
   km2        bool (false)  KM mixture through the codec below (needs cop_kmeans > 0, cop_kmeans_q=int8, cop_kmeans_lite=0):

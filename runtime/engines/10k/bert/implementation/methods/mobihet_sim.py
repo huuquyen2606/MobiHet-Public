@@ -38,7 +38,7 @@
                                 vehicles (-1 = all 5343; else a fixed random subset, always including the sim vehicles), split
                                 over ranks; training, LA prior, Q and evaluation stay on the sim vehicles. Mimics the row volume of
                                 the full-scale network behind each statistic; never reads fold val or the official test.
-b11 (09/11, docs/research/improvement-proposals.md; all off = the LT6 trajectory, no RNG drawn by any of them):
+b11 (all off = the LT6 trajectory, no RNG drawn by any of them):
   ph_grid       bool (false)    evaluation only: extra views ph025/ph050/ph075/ph100 = own-test CM of argmax(z + a * la_shift), a in
                                 {.25,.5,.75,1}: the posterior under the vehicle's own (Laplace) prior instead of the network prior the
                                 logit-adjusted CE trains toward. 0 bytes, no training change; "private" stays a = 0.
@@ -50,12 +50,12 @@ b11 (09/11, docs/research/improvement-proposals.md; all off = the LT6 trajectory
                                 no per-row statistic leaves the vehicle); synthetic rows of cluster k take Q[y, k], empty cells Q[y].
   q_cluster_min int (8)
   q_temp        float (1.0)     synthetic target Q^(1/T) renormalised (T > 1 softer), applied at the vehicle; 0 bytes.
-b12 (09/11): synth_rows_sim int (0 = off) synthetic rows per step (multiple of 16, balanced; loss weight unchanged: mean over rows);
+b12: synth_rows_sim int (0 = off) synthetic rows per step (multiple of 16, balanced; loss weight unchanged: mean over rows);
                                 set after init because the Live parent asserts 64 for its bank variants (unused on the stream path).
   fuse_sessions str ("" = off)  evaluation only: session sidecar (scripts/build_sessions.py, keyed (vehicle, world, pseudonym)); extra
                                 views fuse004/fuse016/fuseall = causal sum of the session's last 4 / 16 / all log-probs up to each message.
                                 Per-message "private" view unchanged; same rows, same labels; no training change, 0 bytes.
-codec study (09/11, docs/research/screening-codec.md; every knob off = KM50 bit-exact, needs cop_kmeans_q=int8):
+codec study (every knob off = KM50 bit-exact, needs cop_kmeans_q=int8):
   km_chol_bits  int (0 = fp16)  downlink cluster Cholesky: strict lower part at 8 / 6 bits with one fp16 scale per row, fp16 diagonal.
   km_cls_q      "fp32"|"int8"   class moments (k-means init + shrinkage target) from per-vehicle int8 uploads instead of Core fp32.
   km_cen_q      "exact"|"int8"  centres the vehicles assign with: KM50 simulated exact centres (accounted fp16) or int8 per centre.
@@ -75,7 +75,7 @@ import torch
 from methods.mobihet_wstudy import WLive
 
 # S_c (input index, knowledge/input_order.json) per class with benign twin rate 1.0; frozen from
-# runs/transport-probe/twins-highway_2.json (fold train, changed_frac > .5) by scripts/probe_attack_twins.py.
+# the fold-train split (changed_frac > .5).
 FAMILIES = {1: [1, 2, 19, 34, 48, 63],
             2: [3, 4, 5, 9, 10, 23, 24, 41, 43, 44, 45, 46, 49, 50, 51, 55, 56, 67, 68, 70],
             3: [0, 5, 6, 7, 18, 22, 23, 32, 33, 36, 37, 40, 51, 52, 66, 67],
@@ -203,7 +203,7 @@ class Method(WLive):
         lite = int(self.env.hp.get("cop_kmeans_lite", 0))
         part = float(self.env.hp.get("cop_kmeans_part", 1.0))
         assert lite in (0, 6, 8) and 0 < part <= 1 and (qm == "int8" or not (lite or part < 1)), (lite, part, qm)
-        hp = self.env.hp                                                 # codec study 09/11: lite's pieces one by one
+        hp = self.env.hp                                                 # codec study: lite's pieces one by one
         cls8 = bool(lite) or hp.get("km_cls_q", "fp32") == "int8"
         cen8 = bool(lite) or hp.get("km_cen_q", "exact") == "int8"
         bits = lite or int(hp.get("km_chol_bits", 0))

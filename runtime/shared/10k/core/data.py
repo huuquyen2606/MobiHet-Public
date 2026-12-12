@@ -3,7 +3,7 @@
 Files are read with pq.ParquetFile (never read_table/dataset: those infer the hive partition from the path and clash
 with the large_string columns, on Kaggle's pyarrow even for a single file). Two passes over the 410 files of a split (pass 1: client_id only -> offsets; pass 2: scatter each file's rows into a
 preallocated array) so peak RAM is one copy of X. Within a client, rows keep file order (not time order): training
-shuffles and evaluation sums confusion matrices, so neither depends on it. Train split = fold train + val (owner 29/10).
+shuffles and evaluation sums confusion matrices, so neither depends on it. Train split = fold train + val.
 """
 import glob
 import hashlib

@@ -1,7 +1,7 @@
 """Centralized DAGSNet (reference nn.Module, DDP over the GPUs) — width gate and reported centralized runs.
 
     torchrun --nproc_per_node=2 scripts/run_central.py --width 0.375 --epochs 20 --gate --out /kaggle/working/c_w0375
-        gate:  train on fold train, score fold val each epoch (docs/research/protocol.md, width gate)
+        gate:  train on fold train, score fold val each epoch (width gate)
         final: train on train + val, score test each epoch (headline = last epoch)
 
 Data resident on each GPU (fp16); each epoch every rank takes a disjoint shard of one global permutation.

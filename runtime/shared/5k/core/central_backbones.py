@@ -1,4 +1,4 @@
-"""Centralized VeReMi backbones of the experiment scenarios. See docs/research/backbones/central-backbones.md."""
+"""Centralized VeReMi backbones of the experiment scenarios."""
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -32,7 +32,7 @@ def build_model(name):
     if name == "sae":
         from core.sae import SupervisedSAE
         return SupervisedSAE()
-    if name == "sae-ce":  # same network as the FL SAE (core.sae.fl_config), trained with plain CE like the FL runs (owner 20/11)
+    if name == "sae-ce":  # same network as the FL SAE (core.sae.fl_config), trained with plain CE like the FL runs
         from core.sae import SupervisedSAE, fl_config
         return SupervisedSAE(fl_config())
     if name == "dagsnet":

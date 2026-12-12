@@ -1,7 +1,6 @@
 """Supervised VeReMi adaptation of Feng et al. (2026), not the paper's KD pipeline.
 
-Paper leaves student dimensions unspecified; chosen dimensions are documented in
-papers/feng-2026-mambacnn/rebuild.md. Selective SSM follows Mamba-1's real-valued
+Paper leaves student dimensions unspecified; the chosen dimensions are set in this module. Selective SSM follows Mamba-1's real-valued
 recurrence (state-spaces/mamba). CUDA uses the pinned official selective-scan
 extension; CPU/double precision retains the PyTorch reference.
 """

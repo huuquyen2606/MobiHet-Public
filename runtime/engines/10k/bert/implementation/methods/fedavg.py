@@ -1,6 +1,6 @@
 """FedAvg — McMahan et al., AISTATS 2017 (papers/fedavg.pdf), Algorithm 1.
 
-Server broadcasts θ^t; every client runs E local epochs from θ^t (here E = 1, all K clients, docs/research/protocol.md);
+Server broadcasts θ^t; every client runs E local epochs from θ^t (here E = 1, all K clients);
 θ^{t+1} = Σ_k (n_k / n) θ_k^{t+1}. BatchNorm running statistics are averaged with the same weights (state_dict FedAvg).
 """
 import torch

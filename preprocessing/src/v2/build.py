@@ -1,4 +1,4 @@
-"""Build dataset v2 from the VeReMi NextGen staging parquet. Design: docs/research/dataset-v2-pipeline.md.
+"""Build dataset v2 from the VeReMi NextGen staging parquet.
 
 Usage (env nckh, from repo root):
     python -m src.v2.build --out <dir> [--scenario highway_2 ...] [--passes 0 1 2 3 4]
